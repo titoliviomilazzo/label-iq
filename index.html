@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LABEL IQ — Family-Smart Label Reader MVP</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --indigo: #1e1b4b;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-border: #6ee7b7;
+      --yellow: #d97706;
+      --yellow-bg: #fffbeb;
+      --yellow-border: #fcd34d;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fca5a5;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--indigo) 65%, #312e81 100%);
+      color: #fff;
+      padding: 24px 16px 28px;
+    }
+    .hero-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-lights {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(255,255,255,0.12);
+      padding: 7px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .logo-lights span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: block;
+    }
+    .logo-lights .l-red { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.8); }
+    .logo-lights .l-yel { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.8); }
+    .logo-lights .l-grn { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.8); }
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .brand h1 small {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #c7d2fe;
+      background: rgba(255,255,255,0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .hero-sub {
+      margin-top: 4px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+
+    /* Container */
+    .container {
+      max-width: 1000px;
+      margin: -14px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 860px) {
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      color: var(--navy);
+      gap: 8px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    /* Profile selector */
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .profile-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+      text-align: left;
+      width: 100%;
+    }
+    .profile-item:hover { border-color: #94a3b8; }
+    .profile-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(79,70,229,0.12);
+    }
+    .profile-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .profile-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .pill.allergy { background: #fee2e2; color: #b91c1c; }
+    .pill.role { background: #e0e7ff; color: #3730a3; }
+    .pill.live { background: #dcfce7; color: #166534; }
+
+    .btn-small {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-small:hover { background: #e2e8f0; }
+
+    .btn-danger-text {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .btn-danger-text:hover { color: var(--red); }
+
+    /* Props / Scan */
+    .props-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .prop-btn {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fafc;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .prop-btn:hover { border-color: #64748b; background: #fff; }
+    .prop-btn.active {
+      border-color: var(--navy);
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+    }
+    .prop-emoji { font-size: 1.25rem; }
+    .prop-name { font-weight: 800; font-size: 0.86rem; margin-top: 4px; color: var(--navy); }
+    .prop-tag { font-size: 0.72rem; color: var(--muted); }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .upload-box strong { font-size: 0.86rem; color: var(--navy); display: block; }
+    .upload-box span { font-size: 0.76rem; color: var(--muted); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .preview-wrap {
+      margin-top: 12px;
+      display: none;
+      gap: 12px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 12px;
+    }
+    .preview-wrap.show { display: flex; }
+    .preview-wrap img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Result Banner */
+    .result-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .traffic-banner {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .traffic-banner.green { background: var(--green-bg); border-bottom-color: var(--green-border); }
+    .traffic-banner.yellow { background: var(--yellow-bg); border-bottom-color: var(--yellow-border); }
+    .traffic-banner.red { background: var(--red-bg); border-bottom-color: var(--red-border); }
+
+    .traffic-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .signal-housing {
+      background: #0f172a;
+      padding: 8px 6px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .bulb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #334155;
+      transition: all 0.2s;
+    }
+    .bulb.on-red { background: #ef4444; box-shadow: 0 0 14px #ef4444; }
+    .bulb.on-yellow { background: #f59e0b; box-shadow: 0 0 14px #f59e0b; }
+    .bulb.on-green { background: #10b981; box-shadow: 0 0 14px #10b981; }
+
+    .status-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .green .status-label { color: var(--green); }
+    .yellow .status-label { color: var(--yellow); }
+    .red .status-label { color: var(--red); }
+
+    .status-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+    .status-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .tts-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tts-btn {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tts-btn.speaking { background: var(--accent); }
+    .tts-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .result-body {
+      padding: 18px 20px 20px;
+    }
+
+    /* Audience Tabs */
+    .audience-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      gap: 2px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+    }
+
+    .speech-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .speech-box .tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .speech-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.5;
+    }
+    .speech-text.senior {
+      font-size: 1.45rem;
+      line-height: 1.55;
+    }
+    .speech-detail {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+    .speech-detail.senior {
+      font-size: 1.12rem;
+    }
+
+    /* Split: Rule checks vs Raw label */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .evidence-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .evidence-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+    .evidence-box h4 {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+    .check-list li {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .raw-text {
+      font-size: 0.8rem;
+      color: #475569;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 9px 10px;
+      white-space: pre-line;
+      border: 1px solid #e2e8f0;
+    }
+    .edit-raw-btn {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* History & Trust Footer */
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .history-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.green { background: var(--green); }
+    .dot.yellow { background: var(--yellow); }
+    .dot.red { background: var(--red); }
+
+    .trust-bar {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+      padding: 12px 16px 28px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .trust-bar strong { color: #334155; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 10px; color: var(--navy); }
+    .modal-section {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .modal-section h4 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="password"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    .allergen-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .allergen-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      background: #f1f5f9;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .status-note {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .compare-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      font-size: 0.8rem;
+      color: #334155;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="brand">
+          <div class="logo-lights" aria-hidden="true">
+            <span class="l-red"></span>
+            <span class="l-yel"></span>
+            <span class="l-grn"></span>
+          </div>
+          <h1>LABEL IQ <small>GLOBAL MVP</small></h1>
+        </div>
+        <p class="hero-sub">Stop reading tiny labels — just snap. Kid words for kids, clear words for seniors.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-ghost" id="btnSettingsModal">AI &amp; ElevenLabs Voice</button>
+        <button class="btn-ghost" id="btnResetAll">Clear Local Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-2">
+      <!-- Left: Step 1 Family Profile -->
+      <section class="card" aria-label="Family profiles">
+        <div class="card-title">
+          <span><span class="step-badge">1</span>Family Profile</span>
+          <button class="btn-small" id="btnAddProfile">+ Add Member</button>
+        </div>
+        <div class="profile-list" id="profileList"></div>
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.78rem; color:var(--muted);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span><strong>Sugar yellow threshold:</strong> <span id="sugarThresholdLabel">15g</span>+</span>
+            <input type="range" id="sugarThreshold" min="5" max="30" step="1" value="15" style="width:110px;" />
+          </div>
+          <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+            <span><strong>Washing machine:</strong></span>
+            <select id="washerType" style="padding:3px 6px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.78rem;">
+              <option value="drum">Front-load (7kg+ → 40ml)</option>
+              <option value="top">Top-load (30–70ml)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Step 2 Scan / Demo Props -->
+      <section class="card" aria-label="Scan label or choose demo prop">
+        <div class="card-title">
+          <span><span class="step-badge">2</span>Scan Label or Pick a Prop</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span id="aiModeBadge" class="pill">Demo Rule Mode</span>
+            <span id="voiceModeBadge" class="pill">Browser Voice</span>
+          </div>
+        </div>
+
+        <div class="props-grid" id="propsGrid"></div>
+
+        <div class="upload-box">
+          <div>
+            <strong>Snap or Upload a Real Product Label</strong>
+            <span id="uploadHint">Use Gemini Vision OCR (optional API key) or Manual Entry to test any product.</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <label class="btn-primary" for="photoInput">Camera / Upload</label>
+            <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" />
+            <button class="btn-small" id="btnManualInput">Manual Entry</button>
+          </div>
+        </div>
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImg" alt="Uploaded label preview" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.84rem; font-weight:700;" id="previewName">Label photo</div>
+            <div class="status-note" id="aiStatusNote"></div>
+          </div>
+          <button class="btn-primary" id="btnRunAI" style="display:none;">Analyze with AI</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Step 3: Result -->
+    <section class="card result-card" aria-live="polite">
+      <div class="traffic-banner green" id="trafficBanner">
+        <div class="traffic-left">
+          <div class="signal-housing" aria-hidden="true">
+            <div class="bulb" id="bulbRed"></div>
+            <div class="bulb" id="bulbYellow"></div>
+            <div class="bulb" id="bulbGreen"></div>
+          </div>
+          <div>
+            <div class="status-label" id="statusLabel">GREEN LIGHT</div>
+            <div class="status-title" id="statusTitle">Safe to Use</div>
+            <div class="status-sub" id="statusSub">For Seoyoon (7) · Crackers (15g)</div>
+          </div>
+        </div>
+        <div class="tts-controls">
+          <button class="tts-btn" id="btnSpeak">Listen</button>
+          <button class="btn-small" id="btnDownloadAudio" style="display:none;">Save MP3</button>
+        </div>
+      </div>
+
+      <div class="result-body">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="audience-tabs" role="tablist" aria-label="Explanation tone">
+            <button class="tab-btn active" data-tone="child">For Kids</button>
+            <button class="tab-btn" data-tone="adult">For Adults</button>
+            <button class="tab-btn" data-tone="senior">For Seniors (Large)</button>
+          </div>
+          <span style="font-size:0.78rem; color:var(--muted);" id="speechRateInfo">Speed: Normal (0.95x)</span>
+        </div>
+
+        <div class="speech-box">
+          <span class="tag">
+            <span>Plain-Language Explanation (Verify raw label below)</span>
+            <span id="voiceStatusText"></span>
+          </span>
+          <div class="speech-text" id="speechText"></div>
+          <div class="speech-detail" id="speechDetail"></div>
+        </div>
+
+        <div class="evidence-grid">
+          <div class="evidence-box">
+            <h4>
+              <span>Traffic-Light Rule Checks</span>
+              <span class="pill">Deterministic Engine</span>
+            </h4>
+            <ul class="check-list" id="checkList"></ul>
+          </div>
+          <div class="evidence-box">
+            <h4>
+              <span>Original Label Text</span>
+              <button class="edit-raw-btn" id="btnEditProduct">Edit / Verify</button>
+            </h4>
+            <div class="raw-text" id="rawText"></div>
+          </div>
+        </div>
+
+        <div class="compare-strip" id="compareStrip"></div>
+      </div>
+    </section>
+
+    <!-- Local cache history -->
+    <section class="card">
+      <div class="card-title">
+        <span>Recent Scans (Cached locally to cut repeat AI &amp; voice costs)</span>
+        <span class="pill" id="historyCount">0</span>
+      </div>
+      <div class="history-list" id="historyList">
+        <span style="font-size:0.82rem; color:var(--muted);">Select a prop or analyze a label to save history here.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="trust-bar">
+    <strong>Safety &amp; Trust Principles:</strong> Traffic-light ratings can never be bought. When a label is unclear or shares a facility with an allergen, LABEL IQ shows <strong>Yellow (Ask an Adult to Check)</strong> — never guessing. Final confirmation belongs to a caregiver.<br />
+    Medications and supplements are intentionally excluded. All profiles, API keys, and scans stay in this browser's local storage.
+  </footer>
+
+  <!-- Profile Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3>Add Family Member</h3>
+      <div class="field">
+        <label for="pName">Name or Label</label>
+        <input type="text" id="pName" placeholder="e.g., Jian, Grandpa" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field">
+          <label for="pAge">Age</label>
+          <input type="number" id="pAge" min="1" max="120" value="8" />
+        </div>
+        <div class="field">
+          <label for="pRole">Default Tone</label>
+          <select id="pRole">
+            <option value="child">Child (Simple words)</option>
+            <option value="adult">Adult (Direct &amp; clear)</option>
+            <option value="senior">Senior (Large text, slower)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pRate">Speech Speed</label>
+        <select id="pRate">
+          <option value="0.78">Slow (0.78x)</option>
+          <option value="0.95" selected>Normal (0.95x)</option>
+          <option value="1.08">Brisk (1.08x)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Allergies (check all that apply)</label>
+        <div class="allergen-checks" id="pAllergens">
+          <label><input type="checkbox" value="Peanuts" /> Peanuts</label>
+          <label><input type="checkbox" value="Milk" /> Milk</label>
+          <label><input type="checkbox" value="Soy" /> Soy</label>
+          <label><input type="checkbox" value="Wheat" /> Wheat</label>
+          <label><input type="checkbox" value="Eggs" /> Eggs</label>
+          <label><input type="checkbox" value="Tree Nuts" /> Tree Nuts</label>
+          <label><input type="checkbox" value="Shellfish" /> Shellfish</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-small" id="btnCloseProfile">Cancel</button>
+        <button class="btn-primary" id="btnSaveProfile">Save Member</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual / Edit Product Modal -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <h3 id="productModalTitle">Enter Label Details</h3>
+      <div class="field">
+        <label for="mName">Product Name</label>
+        <input type="text" id="mName" placeholder="e.g., Strawberry Gummies (50g)" />
+      </div>
+      <div class="field">
+        <label for="mCategory">Category</label>
+        <select id="mCategory">
+          <option value="food">Food &amp; Snacks</option>
+          <option value="chemical">Household / Detergent</option>
+          <option value="cosmetic">Cosmetic / Lotion</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field">
+          <label for="mSugar">Sugar (g)</label>
+          <input type="number" id="mSugar" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="mSatFat">Saturated Fat (% DV)</label>
+          <input type="number" id="mSatFat" min="0" value="0" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Contains Allergens</label>
+        <input type="text" id="mAllergens" placeholder="Comma-separated (e.g., Wheat, Milk, Peanuts)" />
+      </div>
+      <div class="field">
+        <label>Shared Facility / Cross-Contamination</label>
+        <input type="text" id="mCross" placeholder="Comma-separated (e.g., Peanuts, Tree Nuts)" />
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="mChildHazard" /> Keep out of reach of children / do not swallow warning</label>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="mUnclear" /> Blurry or unclear label (triggers Yellow verify prompt)</label>
+      </div>
+      <div class="field">
+        <label for="mRaw">Original Label Text</label>
+        <textarea id="mRaw" rows="3" placeholder="Ingredients, allergen warnings, usage instructions..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-small" id="btnCloseProduct">Cancel</button>
+        <button class="btn-primary" id="btnSaveProduct">Evaluate Label</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal: ElevenLabs + Gemini -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>AI Vision &amp; ElevenLabs Voice Settings</h3>
+      <p style="font-size:0.8rem; color:var(--muted);">
+        Keys are saved only in this browser's <code>localStorage</code>. Without keys, the app uses built-in demo rules and browser speech.
+      </p>
+
+      <div class="modal-section">
+        <h4>ElevenLabs Voice Generation (TTS)</h4>
+        <div class="field">
+          <label for="elKeyInput">ElevenLabs API Key (xi-api-key)</label>
+          <input type="password" id="elKeyInput" placeholder="sk_..." />
+        </div>
+        <div class="field">
+          <label for="elModelInput">Model ID</label>
+          <select id="elModelInput">
+            <option value="eleven_flash_v2_5">eleven_flash_v2_5 (Fastest, ideal for live demo)</option>
+            <option value="eleven_multilingual_v2">eleven_multilingual_v2 (Highest naturalness)</option>
+            <option value="eleven_turbo_v2_5">eleven_turbo_v2_5 (Balanced)</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+          <div class="field">
+            <label for="elVoiceChild">Voice ID — For Kids (bright &amp; friendly)</label>
+            <input type="text" id="elVoiceChild" placeholder="pFZP5JQG7iQjIQuC4Bku (Lily)" />
+          </div>
+          <div class="field">
+            <label for="elVoiceAdult">Voice ID — For Adults (clear &amp; warm)</label>
+            <input type="text" id="elVoiceAdult" placeholder="EXAVITQu4vr4xnSDxMaL (Sarah)" />
+          </div>
+          <div class="field">
+            <label for="elVoiceSenior">Voice ID — For Seniors (calm &amp; steady)</label>
+            <input type="text" id="elVoiceSenior" placeholder="JBFqnCBsd6RMkjVDRZzb (George)" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-small" id="btnTestElevenLabs">Test ElevenLabs Voice</button>
+          <span class="status-note" id="elTestNote" style="margin-top:0;"></span>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Gemini Vision OCR (Optional)</h4>
+        <div class="field">
+          <label for="apiKeyInput">Gemini API Key</label>
+          <input type="password" id="apiKeyInput" placeholder="AIza..." />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-small" id="btnClearKeys">Clear Keys</button>
+        <button class="btn-small" id="btnCloseSettings">Close</button>
+        <button class="btn-primary" id="btnSaveSettings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "label_iq_global_mvp_v1";
+
+    const DEFAULT_VOICES = {
+      child: "pFZP5JQG7iQjIQuC4Bku",   // Lily (bright, friendly)
+      adult: "EXAVITQu4vr4xnSDxMaL",   // Sarah (warm, clear)
+      senior: "JBFqnCBsd6RMkjVDRZzb"   // George (calm, reassuring)
+    };
+
+    const DEFAULT_PROFILES = [
+      { id: "seoyoon", name: "Seoyoon", age: 7, role: "child", rate: 0.95, allergies: ["Peanuts"] },
+      { id: "minjun", name: "Minjun", age: 10, role: "child", rate: 0.95, allergies: ["Milk"] },
+      { id: "grandma", name: "Grandma", age: 72, role: "senior", rate: 0.78, allergies: [] },
+      { id: "mom", name: "Mom", age: 40, role: "adult", rate: 1.0, allergies: [] }
+    ];
+
+    const DEMO_PRODUCTS = [
+      {
+        id: "cracker",
+        emoji: "🍘",
+        name: "Crackers (15g)",
+        tag: "Demo Prop 1",
+        category: "food",
+        allergens: ["Wheat", "Milk", "Soy"],
+        crossContamination: [],
+        sugarG: 3,
+        satFatPct: 6,
+        childHazard: false,
+        unclear: false,
+        rawText: "Ingredients: Wheat flour (Wheat), butter (Milk), soybean oil (Soy)\nNutrition (15g): Sugar 3g, Saturated fat 6% DV\nNote: No peanut warning shown in the visible label area.",
+        customSpeech: {
+          green: {
+            child: "This one looks good! You can enjoy these crackers.",
+            adult: "No peanut warning found, and sugar is low at 3 grams.",
+            senior: "This looks safe for you. It has very little sugar and no peanut warning."
+          },
+          red: {
+            child: "Hold on! This cracker has milk in it. Let's pick a different snack!",
+            adult: "Stop — this contains {hit}, which is on {name}'s allergy list.",
+            senior: "Please do not give this to {name}. It contains {hit}."
+          }
+        }
+      },
+      {
+        id: "choco-popcorn",
+        emoji: "🍿",
+        name: "Choco Popcorn (70g)",
+        tag: "Demo Prop 2",
+        category: "food",
+        allergens: ["Milk", "Soy"],
+        crossContamination: [],
+        sugarG: 29,
+        satFatPct: 47,
+        childHazard: false,
+        unclear: false,
+        rawText: "Type: Sweet Popcorn Snack (70g)\nAllergens: Contains Milk, Soy\nNutrition: Sugar 29g, Saturated fat 7g (47% of daily value)",
+        customSpeech: {
+          yellow: {
+            child: "Yummy, but it has a LOT of sugar! Let's eat half now and save the rest for tomorrow.",
+            adult: "High in sugar (29g) and saturated fat (47% DV). Best to share instead of finishing in one sitting.",
+            senior: "This is very sweet, with 29 grams of sugar. Please have just a little at a time."
+          }
+        }
+      },
+      {
+        id: "detergent",
+        emoji: "🧴",
+        name: "Laundry Detergent (3L)",
+        tag: "Demo Prop 3",
+        category: "chemical",
+        allergens: [],
+        crossContamination: [],
+        sugarG: 0,
+        satFatPct: 0,
+        childHazard: true,
+        unclear: false,
+        rawText: "Product: Laundry Detergent (3L, cute teddy bear on the front)\nChemical example: 1,3,4,6,7,8-Hexahydro-4,6,6,7,8,8-hexamethyl...\nWarning: Do not swallow. Keep out of reach of children.\nDosage: Front-load (7kg+) 40ml / Top-load 30–70ml",
+        customSpeech: {
+          red: {
+            child: "Even with a cute teddy bear on it, this is NOT a toy! Do not touch or drink it.",
+            adult: "Keep out of reach of children. Do not swallow or let kids play with this bottle.",
+            senior: "Please store this out of children's reach. It is dangerous if swallowed."
+          },
+          green: {
+            child: "Only grown-ups use this for laundry. Do not touch it!",
+            adult: "{washerGuide}",
+            senior: "{washerGuide} Keep the cap closed and away from kids."
+          }
+        }
+      },
+      {
+        id: "peanut-cracker",
+        emoji: "🥜",
+        name: "Peanut Crackers (Poster)",
+        tag: "Allergy Check",
+        category: "food",
+        allergens: ["Peanuts", "Wheat"],
+        crossContamination: [],
+        sugarG: 5,
+        satFatPct: 12,
+        childHazard: false,
+        unclear: false,
+        rawText: "Ingredients: Peanuts, wheat flour (Wheat), sugar\nAllergens: Contains Peanuts, Wheat\nNutrition: Sugar 5g",
+        customSpeech: {
+          red: {
+            child: "Stop! If you eat this, your body could get itchy and sick. Let's pick another snack!",
+            adult: "Do not give this to {name}. It contains peanuts.",
+            senior: "Please do not give this to {name}. It has peanuts inside."
+          }
+        }
+      },
+      {
+        id: "cross-jelly",
+        emoji: "🍬",
+        name: "Fruit Gummies (Shared Line)",
+        tag: "Safety Rule Test",
+        category: "food",
+        allergens: [],
+        crossContamination: ["Peanuts"],
+        sugarG: 18,
+        satFatPct: 0,
+        childHazard: false,
+        unclear: false,
+        rawText: "Type: Fruit Gummies\nNutrition: Sugar 18g\nWarning: Manufactured in a facility that also processes peanuts.",
+        customSpeech: {}
+      }
+    ];
+
+    // State
+    let state = loadState();
+    let activeProfileId = state.profiles[0]?.id || "seoyoon";
+    let activeProduct = DEMO_PRODUCTS[0];
+    let activeTone = state.profiles.find(p => p.id === activeProfileId)?.role || "child";
+    let uploadedImageData = null;
+    let uploadedMimeType = "image/jpeg";
+
+    // In-memory audio cache for ElevenLabs MP3s (saves credits on live pitch!)
+    const audioCache = new Map();
+    let currentAudio = null;
+    let lastAudioBlobUrl = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+            return {
+              profiles: parsed.profiles,
+              sugarThreshold: parsed.sugarThreshold ?? 15,
+              washerType: parsed.washerType || "drum",
+              apiKey: parsed.apiKey || "",
+              elevenLabsKey: parsed.elevenLabsKey || "",
+              elevenLabsModel: parsed.elevenLabsModel || "eleven_flash_v2_5",
+              elevenLabsVoices: { ...DEFAULT_VOICES, ...(parsed.elevenLabsVoices || {}) },
+              history: parsed.history || []
+            };
+          }
+        }
+      } catch (e) {}
+      return {
+        profiles: JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
+        sugarThreshold: 15,
+        washerType: "drum",
+        apiKey: "",
+        elevenLabsKey: "",
+        elevenLabsModel: "eleven_flash_v2_5",
+        elevenLabsVoices: { ...DEFAULT_VOICES },
+        history: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getProfile(id = activeProfileId) {
+      return state.profiles.find(p => p.id === id) || state.profiles[0];
+    }
+
+    // Deterministic Rule Engine
+    function evaluateLabel(product, profile) {
+      const checks = [];
+      let level = "green";
+      let reasonType = "safe";
+      const profileAllergies = profile.allergies || [];
+      const prodAllergens = product.allergens || [];
+      const prodCross = product.crossContamination || [];
+
+      if (product.childHazard) {
+        if (profile.role === "child" || profile.age < 13) {
+          level = "red";
+          reasonType = "hazard";
+          checks.push({ icon: "🔴", text: "Keep out of reach of children / swallow hazard (unsafe for kids)" });
+        } else {
+          checks.push({ icon: "ℹ️", text: "Child safety warning present — showing proper adult dosage" });
+        }
+      }
+
+      const hitAllergens = prodAllergens.filter(a => profileAllergies.includes(a));
+      if (hitAllergens.length > 0) {
+        level = "red";
+        reasonType = "allergy";
+        checks.push({ icon: "🔴", text: `Direct allergen match: ${hitAllergens.join(", ")}` });
+      } else if (profileAllergies.length > 0) {
+        checks.push({ icon: "🟢", text: `No direct listing for ${profile.name}'s allergies (${profileAllergies.join(", ")})` });
+      } else {
+        checks.push({ icon: "🟢", text: "No personal allergies registered" });
+      }
+
+      if (product.unclear) {
+        if (level !== "red") {
+          level = "yellow";
+          reasonType = "unclear";
+        }
+        checks.push({ icon: "🟡", text: "Blurry or unclear label — refusing to guess; ask an adult to verify" });
+      }
+
+      const hitCross = prodCross.filter(a => profileAllergies.includes(a));
+      if (hitCross.length > 0) {
+        if (level !== "red") {
+          level = "yellow";
+          reasonType = "cross";
+        }
+        checks.push({ icon: "🟡", text: `Shared facility warning (${hitCross.join(", ")}) — requires caregiver check, NOT 'just a little'` });
+      }
+
+      if (product.category === "food") {
+        if (product.sugarG >= state.sugarThreshold) {
+          if (level === "green") {
+            level = "yellow";
+            reasonType = "sugar";
+          }
+          checks.push({ icon: "🟡", text: `Sugar ${product.sugarG}g (threshold: ${state.sugarThreshold}g+)` });
+        } else {
+          checks.push({ icon: "🟢", text: `Sugar ${product.sugarG}g (below ${state.sugarThreshold}g threshold)` });
+        }
+        if (product.satFatPct >= 30) {
+          checks.push({ icon: "🟡", text: `High saturated fat (${product.satFatPct}% DV)` });
+        }
+      }
+
+      let codeLabel = "GREEN LIGHT";
+      let title = "Safe to Use";
+      if (level === "red") {
+        codeLabel = "RED LIGHT";
+        title = "Do Not Use / Eat";
+      } else if (level === "yellow") {
+        codeLabel = "YELLOW LIGHT";
+        title = (reasonType === "cross" || reasonType === "unclear")
+          ? "Ask an Adult to Check"
+          : "Just a Little";
+      }
+
+      const washerGuide = state.washerType === "drum"
+        ? "For our front-load washer (7kg+), 40 ml is plenty."
+        : "For our top-load washer, use 30 to 70 ml depending on the load size.";
+
+      const speeches = buildSpeeches({ product, profile, level, reasonType, hitAllergens, hitCross, washerGuide });
+      return { level, codeLabel, title, reasonType, checks, speeches };
+    }
+
+    function buildSpeeches({ product, profile, level, reasonType, hitAllergens, hitCross, washerGuide }) {
+      const replaceVars = (str) => str
+        .replaceAll("{name}", profile.name)
+        .replaceAll("{hit}", hitAllergens.join(", "))
+        .replaceAll("{cross}", hitCross.join(", "))
+        .replaceAll("{washerGuide}", washerGuide);
+
+      const custom = product.customSpeech?.[level];
+      if (custom) {
+        return {
+          child: { main: replaceVars(custom.child), detail: level === "green" && product.category === "chemical" ? "Only grown-ups should handle this bottle." : "You can double-check the label below with an adult." },
+          adult: { main: replaceVars(custom.adult), detail: product.category === "food" ? `Sugar ${product.sugarG}g · Checked for ${profile.name} (age ${profile.age}).` : "Safety notice reviewed." },
+          senior: { main: replaceVars(custom.senior), detail: product.category === "food" ? "Original label text is shown below if you want to verify." : "Follow the dosage guide and keep it away from kids." }
+        };
+      }
+
+      if (level === "red" && reasonType === "allergy") {
+        return {
+          child: { main: `Stop! This has ${hitAllergens.join(", ")} inside, which could make you sick.`, detail: "Let's pick a safer snack together." },
+          adult: { main: `Do not give this to ${profile.name}. It contains ${hitAllergens.join(", ")}.`, detail: "Always verify the allergen line on the original package." },
+          senior: { main: `Please avoid this. It contains ${hitAllergens.join(", ")}.`, detail: `Do not give this to ${profile.name}.` }
+        };
+      }
+      if (level === "red" && reasonType === "hazard") {
+        return {
+          child: { main: "This is NOT a toy or food! Do not touch it.", detail: "Only grown-ups should use this." },
+          adult: { main: "Contains a child safety warning. Store out of reach of children.", detail: "Close the cap tightly after each use." },
+          senior: { main: "Dangerous if children touch or swallow it. Please put it up high.", detail: "Keep the lid tightly closed." }
+        };
+      }
+      if (level === "yellow" && reasonType === "cross") {
+        return {
+          child: { main: "Wait a second! Ask a grown-up to check this before eating it.", detail: `It was made in the same place as ${hitCross.join(", ")}.` },
+          adult: { main: `Shared facility warning for ${hitCross.join(", ")}. Please review carefully before serving.`, detail: "Not a direct ingredient, but cross-contact is possible." },
+          senior: { main: `Made in the same factory as ${hitCross.join(", ")}. Please check with the family first.`, detail: "This warning means verify first — not 'eat a little'." }
+        };
+      }
+      if (level === "yellow" && reasonType === "unclear") {
+        return {
+          child: { main: "The words are too blurry! Let's show a grown-up first.", detail: "If we aren't sure, we don't guess." },
+          adult: { main: "Label text is unclear. Please retake the photo in bright light or read the package.", detail: "LABEL IQ never guesses when text is ambiguous." },
+          senior: { main: "The print was hard to read. Please try another photo or ask someone to double-check.", detail: "Safety comes first." }
+        };
+      }
+      if (level === "yellow" && reasonType === "sugar") {
+        return {
+          child: { main: `Whoa, that's a lot of sugar (${product.sugarG}g)! Let's just have a small piece.`, detail: "Drinking water afterwards helps too." },
+          adult: { main: `High sugar: ${product.sugarG}g (above your ${state.sugarThreshold}g threshold).`, detail: "Consider splitting this into smaller portions." },
+          senior: { main: `This is quite sweet, with ${product.sugarG} grams of sugar. Best to enjoy a little at a time.`, detail: "No need to finish it all at once." }
+        };
+      }
+      return {
+        child: { main: "This looks good! No problem ingredients found for you.", detail: `Checked for ${profile.name}.` },
+        adult: { main: product.category === "chemical" ? washerGuide : `No flagged ingredients found for ${profile.name}.`, detail: "Evaluated strictly from the visible label text." },
+        senior: { main: product.category === "chemical" ? washerGuide : "This looks okay to use. No flagged ingredients were found.", detail: "You can verify the original text below." }
+      };
+    }
+
+    // Rendering
+    function renderProfiles() {
+      const el = document.getElementById("profileList");
+      el.innerHTML = "";
+      state.profiles.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = "profile-item" + (p.id === activeProfileId ? " active" : "");
+        const roleLabel = p.role === "child" ? "Kid" : p.role === "senior" ? "Senior" : "Adult";
+        const allergyHtml = p.allergies.length
+          ? p.allergies.map(a => `<span class="pill allergy">${a}</span>`).join(" ")
+          : `<span class="pill">No allergies</span>`;
+        btn.innerHTML = `
+          <div>
+            <div class="profile-name">${p.name} <span style="font-weight:500;font-size:0.8rem;color:#64748b;">(${p.age})</span> <span class="pill role">${roleLabel}</span></div>
+            <div class="profile-meta">${allergyHtml} · ${p.rate}x speed</div>
+          </div>
+          ${state.profiles.length > 1 ? `<span class="btn-danger-text" data-del="${p.id}" title="Remove">×</span>` : ""}
+        `;
+        btn.addEventListener("click", (e) => {
+          const delId = e.target.getAttribute("data-del");
+          if (delId) {
+            e.stopPropagation();
+            state.profiles = state.profiles.filter(x => x.id !== delId);
+            if (activeProfileId === delId) activeProfileId = state.profiles[0].id;
+            saveState();
+            renderAll();
+            return;
+          }
+          activeProfileId = p.id;
+          activeTone = p.role;
+          renderAll();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderProps() {
+      const el = document.getElementById("propsGrid");
+      el.innerHTML = "";
+      DEMO_PRODUCTS.forEach(prod => {
+        const btn = document.createElement("button");
+        btn.className = "prop-btn" + (activeProduct.id === prod.id ? " active" : "");
+        btn.innerHTML = `
+          <div class="prop-emoji">${prod.emoji}</div>
+          <div class="prop-name">${prod.name}</div>
+          <div class="prop-tag">${prod.tag}</div>
+        `;
+        btn.addEventListener("click", () => {
+          activeProduct = prod;
+          recordHistory(prod, getProfile());
+          renderAll();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderResult() {
+      const profile = getProfile();
+      const res = evaluateLabel(activeProduct, profile);
+
+      const banner = document.getElementById("trafficBanner");
+      banner.className = `traffic-banner ${res.level}`;
+      document.getElementById("bulbRed").className = "bulb" + (res.level === "red" ? " on-red" : "");
+      document.getElementById("bulbYellow").className = "bulb" + (res.level === "yellow" ? " on-yellow" : "");
+      document.getElementById("bulbGreen").className = "bulb" + (res.level === "green" ? " on-green" : "");
+      document.getElementById("statusLabel").textContent = res.codeLabel;
+      document.getElementById("statusTitle").textContent = res.title;
+      document.getElementById("statusSub").textContent = `For ${profile.name} (age ${profile.age}) · ${activeProduct.name}`;
+
+      document.querySelectorAll(".tab-btn").forEach(tb => {
+        tb.classList.toggle("active", tb.dataset.tone === activeTone);
+      });
+
+      const speech = res.speeches[activeTone] || res.speeches.adult;
+      const speechEl = document.getElementById("speechText");
+      const detailEl = document.getElementById("speechDetail");
+      speechEl.textContent = `"${speech.main}"`;
+      detailEl.textContent = speech.detail;
+      speechEl.classList.toggle("senior", activeTone === "senior");
+      detailEl.classList.toggle("senior", activeTone === "senior");
+
+      const effectiveRate = activeTone === "senior" ? Math.min(profile.rate, 0.82) : profile.rate;
+      const rateWord = effectiveRate <= 0.85 ? "Slow" : effectiveRate >= 1.05 ? "Brisk" : "Normal";
+      document.getElementById("speechRateInfo").textContent = `Speed: ${rateWord} (${effectiveRate}x)`;
+
+      document.getElementById("checkList").innerHTML = res.checks.map(c => `<li><span>${c.icon}</span><span>${c.text}</span></li>`).join("");
+      document.getElementById("rawText").textContent = activeProduct.rawText || "(No label text entered)";
+
+      const strip = document.getElementById("compareStrip");
+      strip.innerHTML = `<strong style="margin-right:4px;">Same product for family:</strong>` + state.profiles.map(p => {
+        const r = evaluateLabel(activeProduct, p);
+        return `<span class="history-chip" style="cursor:pointer;" data-jump="${p.id}"><span class="dot ${r.level}"></span>${p.name}: ${r.title}</span>`;
+      }).join("");
+      strip.querySelectorAll("[data-jump]").forEach(chip => {
+        chip.addEventListener("click", () => {
+          activeProfileId = chip.dataset.jump;
+          activeTone = getProfile().role;
+          renderAll();
+        });
+      });
+
+      // Reset MP3 download visibility if speech changed
+      document.getElementById("btnDownloadAudio").style.display = "none";
+      document.getElementById("voiceStatusText").textContent = "";
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      document.getElementById("historyCount").textContent = String(state.history.length);
+      if (!state.history.length) {
+        el.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">Select a prop or analyze a label to save history here.</span>`;
+        return;
+      }
+      el.innerHTML = state.history.slice(0, 8).map(h => `
+        <span class="history-chip"><span class="dot ${h.level}"></span>${h.name} · ${h.profileName}</span>
+      `).join("");
+    }
+
+    function recordHistory(product, profile) {
+      const res = evaluateLabel(product, profile);
+      const entry = { name: product.name, profileName: profile.name, level: res.level, ts: Date.now() };
+      state.history = [entry, ...state.history.filter(h => !(h.name === entry.name && h.profileName === entry.profileName))].slice(0, 12);
+      saveState();
+    }
+
+    function renderAll() {
+      document.getElementById("sugarThreshold").value = state.sugarThreshold;
+      document.getElementById("sugarThresholdLabel").textContent = `${state.sugarThreshold}g`;
+      document.getElementById("washerType").value = state.washerType;
+
+      const aiBadge = document.getElementById("aiModeBadge");
+      aiBadge.textContent = state.apiKey ? "Gemini OCR Ready" : "Demo Rule Mode";
+      aiBadge.className = state.apiKey ? "pill live" : "pill";
+
+      const voiceBadge = document.getElementById("voiceModeBadge");
+      voiceBadge.textContent = state.elevenLabsKey ? "ElevenLabs Live" : "Browser Voice";
+      voiceBadge.className = state.elevenLabsKey ? "pill live" : "pill";
+
+      renderProfiles();
+      renderProps();
+      renderResult();
+      renderHistory();
+    }
+
+    // Audio helpers: Stop any active playback
+    function stopAllAudio() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      const btn = document.getElementById("btnSpeak");
+      btn.classList.remove("speaking");
+      btn.disabled = false;
+      btn.textContent = "Listen";
+    }
+
+    function playBrowserFallback(text, rate, noteText) {
+      const btn = document.getElementById("btnSpeak");
+      const status = document.getElementById("voiceStatusText");
+      if (!("speechSynthesis" in window)) {
+        status.textContent = "No voice engine available in this browser.";
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = rate;
+      utter.onend = () => stopAllAudio();
+      utter.onerror = () => stopAllAudio();
+      btn.classList.add("speaking");
+      btn.textContent = "Stop";
+      status.textContent = noteText || "Playing via browser voice";
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function generateElevenLabsAudio(text, tone, speed) {
+      const voiceId = (state.elevenLabsVoices?.[tone] || DEFAULT_VOICES[tone] || DEFAULT_VOICES.adult).trim();
+      const modelId = state.elevenLabsModel || "eleven_flash_v2_5";
+      const cacheKey = `${voiceId}|${modelId}|${speed.toFixed(2)}|${text}`;
+      if (audioCache.has(cacheKey)) {
+        return { blobUrl: audioCache.get(cacheKey), cached: true };
+      }
+
+      const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+        method: "POST",
+        headers: {
+          "xi-api-key": state.elevenLabsKey,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text,
+          model_id: modelId,
+          voice_settings: {
+            stability: tone === "senior" ? 0.72 : 0.45,
+            similarity_boost: 0.75,
+            speed: Math.min(1.2, Math.max(0.7, speed))
+          }
+        })
+      });
+
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(() => "");
+        throw new Error(`ElevenLabs HTTP ${resp.status}${errBody ? ": " + errBody.slice(0, 120) : ""}`);
+      }
+
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      audioCache.set(cacheKey, blobUrl);
+      return { blobUrl, cached: false };
+    }
+
+    async function speakCurrent() {
+      const btn = document.getElementById("btnSpeak");
+      const status = document.getElementById("voiceStatusText");
+      const dlBtn = document.getElementById("btnDownloadAudio");
+
+      if (btn.classList.contains("speaking")) {
+        stopAllAudio();
+        return;
+      }
+
+      const profile = getProfile();
+      const res = evaluateLabel(activeProduct, profile);
+      const speech = res.speeches[activeTone] || res.speeches.adult;
+      const textToRead = `${res.title}. ${speech.main}`;
+      const rate = activeTone === "senior" ? Math.min(profile.rate, 0.82) : profile.rate;
+
+      if (!state.elevenLabsKey) {
+        playBrowserFallback(textToRead, rate, "Browser voice (add ElevenLabs key for studio voice)");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      status.textContent = "Generating ElevenLabs audio...";
+      try {
+        const { blobUrl, cached } = await generateElevenLabsAudio(textToRead, activeTone, rate);
+        lastAudioBlobUrl = blobUrl;
+        dlBtn.style.display = "inline-block";
+
+        const audio = new Audio(blobUrl);
+        currentAudio = audio;
+        audio.onended = () => stopAllAudio();
+        audio.onerror = () => {
+          stopAllAudio();
+          status.textContent = "Audio playback failed.";
+        };
+        btn.disabled = false;
+        btn.classList.add("speaking");
+        btn.textContent = "Stop";
+        status.textContent = cached ? "ElevenLabs voice (cached)" : "ElevenLabs voice ready";
+        await audio.play();
+      } catch (err) {
+        stopAllAudio();
+        playBrowserFallback(textToRead, rate, `Fallback used (${err.message})`);
+      }
+    }
+
+    // Events
+    document.getElementById("btnSpeak").addEventListener("click", speakCurrent);
+
+    document.getElementById("btnDownloadAudio").addEventListener("click", () => {
+      if (!lastAudioBlobUrl) return;
+      const a = document.createElement("a");
+      a.href = lastAudioBlobUrl;
+      a.download = `label-iq-${activeProduct.id}-${activeTone}.mp3`;
+      a.click();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(tb => {
+      tb.addEventListener("click", () => {
+        stopAllAudio();
+        activeTone = tb.dataset.tone;
+        renderResult();
+      });
+    });
+
+    document.getElementById("sugarThreshold").addEventListener("input", (e) => {
+      state.sugarThreshold = Number(e.target.value);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("washerType").addEventListener("change", (e) => {
+      state.washerType = e.target.value;
+      saveState();
+      renderResult();
+    });
+
+    // Photo Upload & Gemini Vision OCR
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedMimeType = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        uploadedImageData = String(dataUrl).split(",")[1];
+        document.getElementById("previewImg").src = dataUrl;
+        document.getElementById("previewName").textContent = file.name;
+        document.getElementById("previewWrap").classList.add("show");
+        const aiBtn = document.getElementById("btnRunAI");
+        const note = document.getElementById("aiStatusNote");
+        if (state.apiKey) {
+          aiBtn.style.display = "inline-flex";
+          note.textContent = "Ready! Click 'Analyze with AI' to extract ingredients and warnings.";
+        } else {
+          aiBtn.style.display = "none";
+          note.textContent = "Add a Gemini API key in Settings for auto OCR, or use Manual Entry.";
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnRunAI").addEventListener("click", async () => {
+      if (!uploadedImageData || !state.apiKey) return;
+      const btn = document.getElementById("btnRunAI");
+      const note = document.getElementById("aiStatusNote");
+      btn.disabled = true;
+      note.textContent = "Reading product label...";
+      try {
+        const prompt = `You are a strict product label OCR extractor. Return ONLY valid JSON based strictly on visible text. Do not guess; if blurry or unreadable, set unclear to true. Translate allergen names to English Title Case (e.g., Peanuts, Milk, Soy, Wheat, Eggs, Tree Nuts, Shellfish).
+Schema:
+{"name":"Product name","category":"food|chemical|cosmetic","allergens":["Peanuts"],"crossContamination":["Milk"],"sugarG":0,"satFatPct":0,"childHazard":false,"unclear":false,"rawText":"Concise summary of visible label text"}`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: uploadedMimeType, data: uploadedImageData } }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        const parsed = JSON.parse(txt);
+        activeProduct = {
+          id: "ai-" + Date.now(),
+          emoji: "📷",
+          name: parsed.name || "Scanned Product",
+          tag: "AI OCR",
+          category: parsed.category || "food",
+          allergens: Array.isArray(parsed.allergens) ? parsed.allergens : [],
+          crossContamination: Array.isArray(parsed.crossContamination) ? parsed.crossContamination : [],
+          sugarG: Number(parsed.sugarG) || 0,
+          satFatPct: Number(parsed.satFatPct) || 0,
+          childHazard: Boolean(parsed.childHazard),
+          unclear: Boolean(parsed.unclear),
+          rawText: parsed.rawText || "(No text extracted)",
+          customSpeech: {}
+        };
+        recordHistory(activeProduct, getProfile());
+        note.textContent = "Analysis complete! Review the traffic light and original text below.";
+        renderAll();
+      } catch (err) {
+        note.textContent = `AI analysis failed: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Profile Modal
+    document.getElementById("btnAddProfile").addEventListener("click", () => {
+      document.getElementById("pName").value = "";
+      document.querySelectorAll("#pAllergens input").forEach(cb => cb.checked = false);
+      document.getElementById("profileModal").classList.add("open");
+    });
+    document.getElementById("btnCloseProfile").addEventListener("click", () => {
+      document.getElementById("profileModal").classList.remove("open");
+    });
+    document.getElementById("btnSaveProfile").addEventListener("click", () => {
+      const name = document.getElementById("pName").value.trim();
+      if (!name) return alert("Please enter a name or label.");
+      const allergies = Array.from(document.querySelectorAll("#pAllergens input:checked")).map(cb => cb.value);
+      const profile = {
+        id: "p-" + Date.now(),
+        name,
+        age: Number(document.getElementById("pAge").value) || 10,
+        role: document.getElementById("pRole").value,
+        rate: Number(document.getElementById("pRate").value) || 0.95,
+        allergies
+      };
+      state.profiles.push(profile);
+      activeProfileId = profile.id;
+      activeTone = profile.role;
+      saveState();
+      document.getElementById("profileModal").classList.remove("open");
+      renderAll();
+    });
+
+    // Product Modal
+    function openProductModal(isEdit) {
+      document.getElementById("productModalTitle").textContent = isEdit ? "Edit / Verify Label Details" : "Enter Label Details";
+      if (isEdit) {
+        document.getElementById("mName").value = activeProduct.name;
+        document.getElementById("mCategory").value = activeProduct.category;
+        document.getElementById("mSugar").value = activeProduct.sugarG;
+        document.getElementById("mSatFat").value = activeProduct.satFatPct || 0;
+        document.getElementById("mAllergens").value = (activeProduct.allergens || []).join(", ");
+        document.getElementById("mCross").value = (activeProduct.crossContamination || []).join(", ");
+        document.getElementById("mChildHazard").checked = Boolean(activeProduct.childHazard);
+        document.getElementById("mUnclear").checked = Boolean(activeProduct.unclear);
+        document.getElementById("mRaw").value = activeProduct.rawText || "";
+      } else {
+        document.getElementById("mName").value = "";
+        document.getElementById("mCategory").value = "food";
+        document.getElementById("mSugar").value = 0;
+        document.getElementById("mSatFat").value = 0;
+        document.getElementById("mAllergens").value = "";
+        document.getElementById("mCross").value = "";
+        document.getElementById("mChildHazard").checked = false;
+        document.getElementById("mUnclear").checked = false;
+        document.getElementById("mRaw").value = "";
+      }
+      document.getElementById("productModal").classList.add("open");
+    }
+    document.getElementById("btnManualInput").addEventListener("click", () => openProductModal(false));
+    document.getElementById("btnEditProduct").addEventListener("click", () => openProductModal(true));
+    document.getElementById("btnCloseProduct").addEventListener("click", () => {
+      document.getElementById("productModal").classList.remove("open");
+    });
+    document.getElementById("btnSaveProduct").addEventListener("click", () => {
+      const splitList = (v) => v.split(",").map(s => s.trim()).filter(Boolean);
+      activeProduct = {
+        id: "custom-" + Date.now(),
+        emoji: "📝",
+        name: document.getElementById("mName").value.trim() || "Custom Product",
+        tag: "Manual Entry",
+        category: document.getElementById("mCategory").value,
+        sugarG: Number(document.getElementById("mSugar").value) || 0,
+        satFatPct: Number(document.getElementById("mSatFat").value) || 0,
+        allergens: splitList(document.getElementById("mAllergens").value),
+        crossContamination: splitList(document.getElementById("mCross").value),
+        childHazard: document.getElementById("mChildHazard").checked,
+        unclear: document.getElementById("mUnclear").checked,
+        rawText: document.getElementById("mRaw").value.trim() || "(No label text entered)",
+        customSpeech: {}
+      };
+      recordHistory(activeProduct, getProfile());
+      document.getElementById("productModal").classList.remove("open");
+      renderAll();
+    });
+
+    // Settings Modal
+    document.getElementById("btnSettingsModal").addEventListener("click", () => {
+      document.getElementById("elKeyInput").value = state.elevenLabsKey;
+      document.getElementById("elModelInput").value = state.elevenLabsModel || "eleven_flash_v2_5";
+      document.getElementById("elVoiceChild").value = state.elevenLabsVoices?.child || DEFAULT_VOICES.child;
+      document.getElementById("elVoiceAdult").value = state.elevenLabsVoices?.adult || DEFAULT_VOICES.adult;
+      document.getElementById("elVoiceSenior").value = state.elevenLabsVoices?.senior || DEFAULT_VOICES.senior;
+      document.getElementById("apiKeyInput").value = state.apiKey;
+      document.getElementById("elTestNote").textContent = "";
+      document.getElementById("settingsModal").classList.add("open");
+    });
+    document.getElementById("btnCloseSettings").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.remove("open");
+    });
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      state.elevenLabsKey = document.getElementById("elKeyInput").value.trim();
+      state.elevenLabsModel = document.getElementById("elModelInput").value;
+      state.elevenLabsVoices = {
+        child: document.getElementById("elVoiceChild").value.trim() || DEFAULT_VOICES.child,
+        adult: document.getElementById("elVoiceAdult").value.trim() || DEFAULT_VOICES.adult,
+        senior: document.getElementById("elVoiceSenior").value.trim() || DEFAULT_VOICES.senior
+      };
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      saveState();
+      document.getElementById("settingsModal").classList.remove("open");
+      renderAll();
+    });
+    document.getElementById("btnClearKeys").addEventListener("click", () => {
+      state.elevenLabsKey = "";
+      state.apiKey = "";
+      audioCache.clear();
+      saveState();
+      document.getElementById("elKeyInput").value = "";
+      document.getElementById("apiKeyInput").value = "";
+      document.getElementById("elTestNote").textContent = "Keys cleared.";
+      renderAll();
+    });
+    document.getElementById("btnTestElevenLabs").addEventListener("click", async () => {
+      const tempKey = document.getElementById("elKeyInput").value.trim();
+      const note = document.getElementById("elTestNote");
+      if (!tempKey) {
+        note.textContent = "Paste an ElevenLabs API key first.";
+        return;
+      }
+      state.elevenLabsKey = tempKey;
+      state.elevenLabsModel = document.getElementById("elModelInput").value;
+      state.elevenLabsVoices = {
+        child: document.getElementById("elVoiceChild").value.trim() || DEFAULT_VOICES.child,
+        adult: document.getElementById("elVoiceAdult").value.trim() || DEFAULT_VOICES.adult,
+        senior: document.getElementById("elVoiceSenior").value.trim() || DEFAULT_VOICES.senior
+      };
+      saveState();
+      note.textContent = "Testing...";
+      try {
+        const { blobUrl } = await generateElevenLabsAudio("Hi! I am LABEL IQ. Stop reading tiny labels, just snap.", "adult", 0.98);
+        const audio = new Audio(blobUrl);
+        await audio.play();
+        note.textContent = "Success! Playing ElevenLabs voice.";
+        renderAll();
+      } catch (err) {
+        note.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    // Reset all local data
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      if (!confirm("Delete all local profiles, history, and API keys?")) return;
+      stopAllAudio();
+      audioCache.clear();
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      activeProfileId = state.profiles[0].id;
+      activeProduct = DEMO_PRODUCTS[0];
+      activeTone = state.profiles[0].role;
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

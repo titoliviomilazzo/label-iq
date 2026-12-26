@@ -1192,7 +1192,7 @@
       try {
         const prompt = `Read this product label strictly from visible text. Return ONLY JSON. If blurry/unreadable set unclear=true. Allergens in English Title Case (Peanuts, Milk, Soy, Wheat, Eggs, Tree Nuts, Shellfish).
 {"name":"Product name","category":"food|chemical|cosmetic","allergens":[],"cross":[],"sugarG":0,"hazard":false,"unclear":false,"raw":"Short summary of visible text"}`;
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.gemKey)}`, {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(state.gemKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

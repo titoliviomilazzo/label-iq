@@ -998,9 +998,12 @@
       exp.classList.toggle("senior", tone === "senior");
 
       document.getElementById("btnSaveMp3").style.display = "none";
-      document.getElementById("voiceNote").textContent = state.elKey
-        ? "Ready · ElevenLabs voice"
-        : "Browser voice · Add ElevenLabs key in Settings";
+      const clipId = getPregenClipId(product, res, tone);
+      document.getElementById("voiceNote").textContent = clipId
+        ? "ElevenLabs studio voice ready"
+        : state.elKey
+          ? "Ready · Live ElevenLabs voice"
+          : "Browser voice · Add ElevenLabs key for custom scans";
 
       // Details
       document.getElementById("checkList").innerHTML = res.checks.map(c => `<li>${c}</li>`).join("");
@@ -1020,6 +1023,28 @@
       });
     }
 
+    // Pre-generated ElevenLabs MP3 clips committed in ./audio/ (no API key needed for demo!)
+    const PREGEN_CLIPS = new Set([
+      "crackers-green-safe-child", "crackers-green-safe-adult", "crackers-green-safe-senior",
+      "crackers-red-allergy-child", "crackers-red-allergy-adult", "crackers-red-allergy-senior",
+      "popcorn-yellow-sugar-child", "popcorn-yellow-sugar-adult", "popcorn-yellow-sugar-senior",
+      "detergent-red-hazard-child", "detergent-red-hazard-adult", "detergent-red-hazard-senior",
+      "detergent-green-safe-adult", "detergent-green-safe-senior",
+      "peanut-red-allergy-child", "peanut-red-allergy-adult", "peanut-red-allergy-senior",
+      "gummies-yellow-cross-child", "gummies-yellow-cross-adult", "gummies-yellow-cross-senior"
+    ]);
+
+    function getPregenClipId(prod, res, targetTone) {
+      const id = `${prod.id}-${res.level}-${res.kind}-${targetTone}`;
+      if (!PREGEN_CLIPS.has(id)) return null;
+      if (prod.id === "detergent" && res.level === "green" && state.washerType !== "drum") return null;
+      if (prod.id === "crackers" && res.level === "red" && getProfile().name !== "Minjun" && targetTone === "adult") return null;
+      if (prod.id === "crackers" && res.level === "green" && getProfile().name !== "Seoyoon" && targetTone === "adult") return null;
+      if (prod.id === "peanut" && res.level === "red" && getProfile().name !== "Seoyoon" && targetTone === "adult") return null;
+      if (prod.id === "popcorn" && res.level === "yellow" && prod.sugarG !== 29) return null;
+      return id;
+    }
+
     // Audio
     function stopAudio() {
       if (activeAudio) { activeAudio.pause(); activeAudio.currentTime = 0; activeAudio = null; }
@@ -1032,7 +1057,7 @@
 
     async function fetchElevenLabs(text, targetTone) {
       const voiceId = VOICES[targetTone] || VOICES.adult;
-      const speed = targetTone === "senior" ? 0.82 : 0.98;
+      const speed = targetTone === "senior" ? 0.85 : 0.98;
       const key = `${voiceId}|${state.elModel}|${text}`;
       if (audioCache.has(key)) return audioCache.get(key);
 
@@ -1062,7 +1087,27 @@
 
       const res = evaluate(product, getProfile());
       const text = `${res.title}. ${res.speech[tone] || res.speech.adult}`;
+      const pregenId = getPregenClipId(product, res, tone);
 
+      // 1. Instant pre-generated ElevenLabs studio MP3 (zero key, zero wait!)
+      if (pregenId) {
+        const mp3Path = `./audio/${pregenId}.mp3`;
+        lastMp3Url = mp3Path;
+        document.getElementById("btnSaveMp3").style.display = "inline-block";
+        activeAudio = new Audio(mp3Path);
+        activeAudio.onended = activeAudio.onerror = stopAudio;
+        btn.classList.add("speaking");
+        btn.textContent = "Stop";
+        note.textContent = "Playing ElevenLabs studio voice";
+        try {
+          await activeAudio.play();
+          return;
+        } catch {
+          stopAudio();
+        }
+      }
+
+      // 2. Fallback to browser speech if no live key
       if (!state.elKey) {
         if (!("speechSynthesis" in window)) { note.textContent = "Speech not supported on this browser."; return; }
         const u = new SpeechSynthesisUtterance(text);
@@ -1071,11 +1116,12 @@
         u.onend = u.onerror = stopAudio;
         btn.classList.add("speaking");
         btn.textContent = "Stop";
-        note.textContent = "Playing browser voice (ElevenLabs key not set)";
+        note.textContent = "Playing browser voice (add ElevenLabs key for custom scans)";
         speechSynthesis.speak(u);
         return;
       }
 
+      // 3. Live ElevenLabs generation for custom / scanned products
       btn.disabled = true;
       btn.textContent = "Loading...";
       try {
@@ -1087,7 +1133,7 @@
         btn.disabled = false;
         btn.classList.add("speaking");
         btn.textContent = "Stop";
-        note.textContent = "Playing ElevenLabs voice";
+        note.textContent = "Playing live ElevenLabs voice";
         await activeAudio.play();
       } catch (e) {
         stopAudio();

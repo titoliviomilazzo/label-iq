@@ -3,281 +3,327 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LABEL IQ" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <title>LABEL IQ</title>
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f4f4f5;
-      --surface-hover: #e4e4e7;
-      --text: #111111;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --green: #16a34a;
-      --green-bg: #f0fdf4;
-      --green-text: #14532d;
-      --yellow: #d97706;
-      --yellow-bg: #fffbeb;
-      --yellow-text: #78350f;
-      --red: #dc2626;
-      --red-bg: #fef2f2;
-      --red-text: #7f1d1d;
+      --canvas: #f2f2f4;
+      --surface: #f4f4f6;
+      --line: #e5e5ea;
+      --ink: #111111;
+      --muted: #636369;
+      --green: #15803d;
+      --green-bg: #f0f9f2;
+      --green-ink: #0f3d1e;
+      --yellow: #b45309;
+      --yellow-bg: #fdf8eb;
+      --yellow-ink: #4d2805;
+      --red: #b91c1c;
+      --red-bg: #fdf1f1;
+      --red-ink: #570d0d;
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
-      background: #f5f5f7;
-      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Apple SD Gothic Neo", "Hiragino Sans", "Segoe UI", system-ui, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
       line-height: 1.45;
       min-height: 100dvh;
     }
 
     .app {
-      max-width: 460px;
+      max-width: 440px;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg);
-      padding: 16px 20px 40px;
+      padding: calc(16px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
-    @media (min-width: 520px) {
-      body { padding: 28px 0; }
+    @media (min-width: 500px) {
+      body { padding: 32px 0; }
       .app {
         min-height: auto;
         border-radius: 28px;
-        box-shadow: 0 2px 24px rgba(0, 0, 0, 0.06);
-        padding: 22px 24px 32px;
+        border: 1px solid var(--line);
+        padding: 24px 24px 28px;
       }
     }
 
-    /* Top Bar */
+    /* Header */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 4px;
+      gap: 8px;
     }
-    .logo {
-      font-size: 1.15rem;
+    .brand {
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
     }
-    .logo-dots {
+    .brand-mark {
       display: inline-flex;
-      gap: 4px;
+      flex-direction: column;
+      gap: 2.5px;
+      padding: 4px;
+      border-radius: 6px;
+      background: var(--ink);
     }
-    .logo-dots i {
-      width: 7px;
-      height: 7px;
+    .brand-mark i {
+      width: 4.5px;
+      height: 4.5px;
       border-radius: 50%;
       display: block;
     }
-    .icon-btn {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
+    .header-right {
+      display: flex;
       align-items: center;
       gap: 6px;
     }
-    .icon-btn:active { background: var(--surface); }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #d1d5db;
+    .lang-select {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
     }
-    .status-dot.on { background: var(--green); }
+    .gear-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .gear-btn svg { width: 16px; height: 16px; }
+    .gear-btn:active { background: var(--surface); }
+
+    .install-btn {
+      display: none;
+      border: none;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .install-btn.show { display: inline-flex; }
 
     /* Section labels */
-    .label {
-      font-size: 0.75rem;
-      font-weight: 600;
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 8px;
-      text-transform: uppercase;
       letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
 
-    /* Who strip */
+    /* Profile selector */
     .chips {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
       scrollbar-width: none;
     }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
       border: 1px solid var(--line);
       background: #fff;
-      color: var(--text);
+      color: var(--ink);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
+      padding: 7px 14px;
+      font-size: 0.86rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
     }
     .chip.active {
-      background: var(--text);
-      border-color: var(--text);
+      background: var(--ink);
+      border-color: var(--ink);
       color: #fff;
     }
-    .chip.add {
-      color: var(--muted);
-      background: var(--surface);
+    .chip.ghost {
       border-color: transparent;
+      background: var(--surface);
+      color: var(--muted);
     }
 
-    /* Primary Scan Action */
-    .scan-cta {
+    /* Actions */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+    .btn-scan {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      width: 100%;
-      background: var(--text);
+      gap: 8px;
+      background: var(--ink);
       color: #fff;
       border: none;
-      border-radius: 16px;
-      padding: 16px;
-      font-size: 1rem;
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
     }
-    .scan-cta:active { opacity: 0.85; }
-    .scan-cta svg { width: 20px; height: 20px; }
+    .btn-scan:active { opacity: 0.86; }
+    .btn-scan svg { width: 18px; height: 18px; }
 
-    .secondary-row {
+    .btn-barcode {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-barcode svg { width: 18px; height: 18px; }
+    .btn-barcode:active { background: #e9e9ec; }
+
+    .samples-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 10px;
       gap: 8px;
-      font-size: 0.82rem;
+      margin-top: 10px;
     }
-    .sample-chips {
+    .sample-scroll {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .sample-chips::-webkit-scrollbar { display: none; }
-    .sample-btn {
+    .sample-scroll::-webkit-scrollbar { display: none; }
+    .sample {
       border: none;
       background: var(--surface);
-      color: #374151;
+      color: #3f3f46;
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
     }
-    .sample-btn.active {
-      background: #e5e7eb;
-      color: var(--text);
+    .sample.active {
+      background: #e4e4e7;
+      color: var(--ink);
     }
-    .text-link {
+    .link-btn {
       border: none;
       background: none;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       text-decoration: underline;
+      text-underline-offset: 2px;
       white-space: nowrap;
       cursor: pointer;
     }
 
-    /* Photo Preview */
+    /* Captured Photo Bar */
     .photo-bar {
       display: none;
       align-items: center;
-      gap: 12px;
-      padding: 10px;
-      border-radius: 14px;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
       background: var(--surface);
+      border: 1px solid var(--line);
     }
     .photo-bar.show { display: flex; }
     .photo-bar img {
-      width: 52px;
-      height: 52px;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
       object-fit: cover;
-      border-radius: 10px;
-      background: #e5e7eb;
+      background: #e5e5ea;
     }
-    .photo-bar .meta { flex: 1; min-width: 0; font-size: 0.82rem; }
-    .photo-bar .meta strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .photo-bar .meta span { color: var(--muted); font-size: 0.76rem; }
-    .mini-btn {
-      background: var(--text);
+    .photo-meta { flex: 1; min-width: 0; font-size: 0.8rem; }
+    .photo-meta strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .photo-meta span { color: var(--muted); font-size: 0.74rem; }
+    .btn-mini {
+      background: var(--ink);
       color: #fff;
       border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.78rem;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
-    .mini-btn:disabled { opacity: 0.5; }
+    .btn-mini:disabled { opacity: 0.5; }
 
-    /* Result Card */
-    .result {
-      border-radius: 22px;
-      padding: 22px;
+    /* Verdict Card */
+    .verdict-card {
+      border-radius: var(--radius);
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 16px;
-      transition: background 0.2s;
+      border: 1px solid transparent;
     }
-    .result.green { background: var(--green-bg); color: var(--green-text); }
-    .result.yellow { background: var(--yellow-bg); color: var(--yellow-text); }
-    .result.red { background: var(--red-bg); color: var(--red-text); }
+    .verdict-card.green { background: var(--green-bg); color: var(--green-ink); border-color: #d1e9d6; }
+    .verdict-card.yellow { background: var(--yellow-bg); color: var(--yellow-ink); border-color: #f3e2b3; }
+    .verdict-card.red { background: var(--red-bg); color: var(--red-ink); border-color: #f1cece; }
 
-    .verdict-row {
+    .verdict-head {
       display: flex;
       align-items: center;
       gap: 12px;
     }
-    .verdict-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
+    .shape-icon {
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
     }
-    .green .verdict-dot { background: var(--green); }
-    .yellow .verdict-dot { background: var(--yellow); }
-    .red .verdict-dot { background: var(--red); }
-
     .verdict-title {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.1;
     }
     .verdict-sub {
-      font-size: 0.84rem;
-      opacity: 0.8;
+      font-size: 0.82rem;
+      opacity: 0.78;
       margin-top: 2px;
     }
 
-    /* Audience segmented control */
     .seg {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -288,47 +334,44 @@
     .seg button {
       border: none;
       background: transparent;
-      padding: 7px 6px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 0.8rem;
       font-weight: 600;
       color: inherit;
-      opacity: 0.7;
+      opacity: 0.72;
       cursor: pointer;
     }
     .seg button.active {
       background: #fff;
-      color: var(--text);
+      color: var(--ink);
       opacity: 1;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    .explanation {
-      font-size: 1.12rem;
+    .message {
+      font-size: 1.08rem;
       font-weight: 700;
+      color: var(--ink);
       line-height: 1.45;
-      color: var(--text);
     }
-    .explanation.senior {
-      font-size: 1.42rem;
+    .message.senior {
+      font-size: 1.38rem;
       line-height: 1.5;
     }
 
     .listen-row {
       display: flex;
+      gap: 8px;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
     }
-    .listen-btn {
+    .btn-listen {
       flex: 1;
-      min-width: 140px;
       background: #fff;
-      color: var(--text);
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 0.92rem;
+      color: var(--ink);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -336,27 +379,39 @@
       justify-content: center;
       gap: 8px;
     }
-    .listen-btn.speaking {
-      background: var(--text);
+    .btn-listen svg { width: 16px; height: 16px; }
+    .btn-listen.speaking {
+      background: var(--ink);
       color: #fff;
-      border-color: var(--text);
+      border-color: var(--ink);
     }
-    .listen-btn:disabled { opacity: 0.6; }
-    .voice-note {
-      width: 100%;
-      font-size: 0.75rem;
-      opacity: 0.78;
+    .btn-listen:disabled { opacity: 0.55; }
+    .btn-mp3 {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .voice-hint {
+      font-size: 0.74rem;
+      opacity: 0.72;
+      margin-top: -8px;
     }
 
     /* Collapsible details */
     details {
       border-top: 1px solid var(--line);
-      padding-top: 12px;
+      padding-top: 14px;
     }
     summary {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--text);
+      color: var(--ink);
       cursor: pointer;
       list-style: none;
       display: flex;
@@ -364,72 +419,74 @@
       justify-content: space-between;
     }
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; font-size: 1.1rem; color: var(--muted); }
+    summary::after { content: "+"; font-size: 1.05rem; color: var(--muted); }
     details[open] summary::after { content: "−"; }
 
-    .detail-body {
+    .detail-stack {
       margin-top: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      font-size: 0.84rem;
+      gap: 14px;
+      font-size: 0.82rem;
     }
-    .checks {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .raw {
-      background: var(--surface);
-      padding: 10px 12px;
-      border-radius: 10px;
-      color: #374151;
-      white-space: pre-line;
-      font-size: 0.8rem;
-    }
-    .family-compare {
+    .compare-list {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
-    .fc-item {
-      background: var(--surface);
-      border: none;
+    .compare-btn {
+      border: 1px solid var(--line);
+      background: #fff;
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 0.76rem;
       font-weight: 600;
-      color: var(--text);
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
     }
-    .fc-dot { width: 7px; height: 7px; border-radius: 50%; }
-    .fc-dot.green { background: var(--green); }
-    .fc-dot.yellow { background: var(--yellow); }
-    .fc-dot.red { background: var(--red); }
+    .c-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .c-dot.green { background: var(--green); }
+    .c-dot.yellow { background: var(--yellow); }
+    .c-dot.red { background: var(--red); }
+
+    .checks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: #27272a;
+    }
+    .raw {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #3f3f46;
+      white-space: pre-line;
+    }
 
     footer {
       margin-top: auto;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
       text-align: center;
-      padding-top: 8px;
+      padding-top: 6px;
     }
 
-    /* Modals */
+    /* Bottom Sheets */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.4);
       display: none;
       align-items: flex-end;
       justify-content: center;
       z-index: 50;
     }
-    @media (min-width: 520px) {
+    @media (min-width: 500px) {
       .backdrop { align-items: center; padding: 16px; }
     }
     .backdrop.open { display: flex; }
@@ -438,22 +495,22 @@
       width: 100%;
       max-width: 440px;
       border-radius: 22px 22px 0 0;
-      padding: 20px 20px 28px;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
       max-height: 88dvh;
       overflow-y: auto;
     }
-    @media (min-width: 520px) {
-      .sheet { border-radius: 22px; }
+    @media (min-width: 500px) {
+      .sheet { border-radius: 20px; }
     }
     .sheet h3 {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
       margin-bottom: 14px;
     }
     .field { margin-bottom: 12px; }
     .field label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
@@ -468,11 +525,10 @@
       background: #fff;
     }
     .field input[type="checkbox"] { width: auto; }
-    .allergy-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .divider { height: 1px; background: var(--line); margin: 14px 0; }
+    .hint { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+    .allergy-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .allergy-grid label {
       display: inline-flex;
       align-items: center;
@@ -480,11 +536,10 @@
       background: var(--surface);
       padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
-      color: var(--text);
+      font-size: 0.78rem;
+      color: var(--ink);
       margin: 0;
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .actions {
       display: flex;
       justify-content: flex-end;
@@ -494,161 +549,208 @@
     .btn {
       border: 1px solid var(--line);
       background: #fff;
-      color: var(--text);
+      color: var(--ink);
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
     .btn.primary {
-      background: var(--text);
+      background: var(--ink);
+      border-color: var(--ink);
       color: #fff;
-      border-color: var(--text);
     }
-    .divider {
-      height: 1px;
-      background: var(--line);
-      margin: 14px 0;
-    }
-    .hint {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .pill-status {
+    .pill-state {
       display: inline-block;
-      font-size: 0.72rem;
+      margin-left: 6px;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 1px 7px;
       border-radius: 999px;
       background: var(--surface);
       color: var(--muted);
-      margin-left: 6px;
     }
-    .pill-status.ok { background: var(--green-bg); color: var(--green-text); }
+    .pill-state.ok { background: var(--green-bg); color: var(--green); }
+    .barcode-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    #barcodeVideo {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 220px;
+      object-fit: cover;
+      display: none;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="logo">
-        <span class="logo-dots" aria-hidden="true">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
           <i style="background:#dc2626"></i>
           <i style="background:#d97706"></i>
           <i style="background:#16a34a"></i>
         </span>
         LABEL IQ
       </div>
-      <button class="icon-btn" id="btnSettings">
-        <span class="status-dot" id="connDot"></span>
-        Settings
-      </button>
+      <div class="header-right">
+        <button class="install-btn" id="btnInstall">Install</button>
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="ko">한국어</option>
+          <option value="es">ES</option>
+          <option value="ja">日本語</option>
+        </select>
+        <button class="gear-btn" id="btnSettings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <!-- Step 1: Who -->
     <div>
-      <div class="label">Who is this for?</div>
+      <div class="eyebrow" id="lblWho">Who is this for?</div>
       <div class="chips" id="profileChips"></div>
     </div>
 
-    <!-- Step 2: Primary Camera Scan -->
     <div>
-      <label class="scan-cta" for="photoInput">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-          <circle cx="12" cy="13" r="4"/>
-        </svg>
-        Scan a Label
-      </label>
-      <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+      <div class="action-row">
+        <label class="btn-scan" for="photoInput">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <span id="lblScan">Scan a Label</span>
+        </label>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
 
-      <div class="secondary-row">
-        <div class="sample-chips" id="sampleChips"></div>
-        <button class="text-link" id="btnManual">Type label</button>
+        <button class="btn-barcode" id="btnBarcode" aria-label="Barcode lookup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M21 5v14"/>
+          </svg>
+          <span id="lblBarcode">Code</span>
+        </button>
+      </div>
+
+      <div class="samples-row">
+        <div class="sample-scroll" id="sampleChips"></div>
+        <button class="link-btn" id="btnManual">Type</button>
       </div>
     </div>
 
-    <!-- Photo Preview Bar (shows after taking a photo) -->
     <div class="photo-bar" id="photoBar">
       <img id="photoThumb" alt="Captured label" />
-      <div class="meta">
+      <div class="photo-meta">
         <strong id="photoName">Label photo</strong>
-        <span id="photoStatus">Ready to analyze</span>
+        <span id="photoStatus">Ready</span>
       </div>
-      <button class="mini-btn" id="btnAnalyze">Analyze</button>
+      <button class="btn-mini" id="btnAnalyze">Analyze</button>
     </div>
 
-    <!-- Step 3: Result -->
-    <section class="result green" id="resultCard" aria-live="polite">
-      <div class="verdict-row">
-        <div class="verdict-dot" aria-hidden="true"></div>
+    <section class="verdict-card green" id="verdictCard" aria-live="polite">
+      <div class="verdict-head">
+        <div class="shape-icon" id="shapeIcon" aria-hidden="true"></div>
         <div>
           <div class="verdict-title" id="verdictTitle">Safe</div>
           <div class="verdict-sub" id="verdictSub">Seoyoon · Crackers (15g)</div>
         </div>
       </div>
 
-      <div class="seg" role="tablist" aria-label="Voice and text style">
-        <button class="active" data-tone="child">Kid</button>
-        <button data-tone="adult">Adult</button>
-        <button data-tone="senior">Senior</button>
+      <div class="seg" role="tablist" aria-label="Listener style">
+        <button class="active" data-tone="child" id="tabChild">Kid</button>
+        <button data-tone="adult" id="tabAdult">Adult</button>
+        <button data-tone="senior" id="tabSenior">Senior</button>
       </div>
 
-      <div class="explanation" id="explanationText"></div>
+      <div class="message" id="messageText"></div>
 
       <div class="listen-row">
-        <button class="listen-btn" id="btnListen">Listen</button>
-        <button class="btn" id="btnSaveMp3" style="display:none; padding:12px;">MP3</button>
-        <div class="voice-note" id="voiceNote"></div>
+        <button class="btn-listen" id="btnListen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <span id="lblListen">Listen</span>
+        </button>
+        <button class="btn-mp3" id="btnMp3">MP3</button>
       </div>
+      <div class="voice-hint" id="voiceHint"></div>
     </section>
 
-    <!-- Collapsible Label & Rule Details -->
     <details>
-      <summary>See label &amp; why</summary>
-      <div class="detail-body">
+      <summary id="lblDetails">See label &amp; why</summary>
+      <div class="detail-stack">
         <div>
-          <div class="label">Same product for family</div>
-          <div class="family-compare" id="familyCompare"></div>
+          <div class="eyebrow" id="lblFamilyCompare">For other family members</div>
+          <div class="compare-list" id="familyCompare"></div>
         </div>
         <div>
-          <div class="label">Checks</div>
+          <div class="eyebrow" id="lblChecks">Rule checks</div>
           <ul class="checks" id="checkList"></ul>
         </div>
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span class="label" style="margin:0;">Original label text</span>
-            <button class="text-link" id="btnEditLabel">Edit</button>
+            <span class="eyebrow" style="margin:0;" id="lblRaw">Original label</span>
+            <button class="link-btn" id="btnEditLabel">Edit</button>
           </div>
           <div class="raw" id="rawText"></div>
         </div>
       </div>
     </details>
 
-    <footer>
-      Ratings cannot be bought. Always check the package if unsure.
+    <footer id="lblFooter">
+      Ratings cannot be bought. Always verify the package if unsure.
     </footer>
+  </div>
+
+  <!-- Barcode Lookup Sheet -->
+  <div class="backdrop" id="barcodeSheet">
+    <div class="sheet">
+      <h3 id="lblBarcodeTitle">Global Barcode Lookup</h3>
+      <video id="barcodeVideo" playsinline muted></video>
+      <div class="field">
+        <label for="barcodeInput">EAN / UPC Barcode (Open Food Facts · 3M+ products)</label>
+        <input type="text" id="barcodeInput" inputmode="numeric" placeholder="e.g., 3017620422003" />
+        <div class="hint" id="barcodeStatus">Free global database. No API key required.</div>
+      </div>
+      <div class="barcode-quick">
+        <button class="sample" data-code="3017620422003">Nutella</button>
+        <button class="sample" data-code="5449000000996">Coca-Cola</button>
+        <button class="sample" data-code="8801043014809">Shin Ramyun</button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnCloseBarcode">Close</button>
+        <button class="btn primary" id="btnLookupBarcode">Look up</button>
+      </div>
+    </div>
   </div>
 
   <!-- Settings Sheet -->
   <div class="backdrop" id="settingsSheet">
     <div class="sheet">
       <h3>Settings</h3>
-
       <div class="field">
         <label>
           ElevenLabs API Key
-          <span class="pill-status" id="elBadge">Not connected</span>
+          <span class="pill-state" id="elBadge">Optional</span>
         </label>
-        <input type="password" id="elKey" placeholder="Paste xi-api-key (sk_...)" />
-        <div class="hint">Stored only on this device. Without a key, your phone's built-in voice is used.</div>
+        <input type="password" id="elKey" placeholder="sk_..." />
+        <div class="hint">Built-in English demo clips work offline without a key. Add a key for live custom scans.</div>
       </div>
       <div class="row-2">
         <div class="field">
           <label for="elModel">Voice model</label>
           <select id="elModel">
-            <option value="eleven_flash_v2_5">Flash v2.5 (fast)</option>
+            <option value="eleven_flash_v2_5">Flash v2.5</option>
             <option value="eleven_multilingual_v2">Multilingual v2</option>
           </select>
         </div>
@@ -663,18 +765,18 @@
 
       <div class="field">
         <label>
-          Gemini API Key (for real photo reading)
-          <span class="pill-status" id="gemBadge">Not connected</span>
+          Gemini API Key (Photo OCR + Translation)
+          <span class="pill-state" id="gemBadge">Not set</span>
         </label>
-        <input type="password" id="gemKey" placeholder="Paste AIza..." />
-        <div class="hint">Required to automatically read text from photos taken with your phone camera.</div>
+        <input type="password" id="gemKey" placeholder="Paste Gemini key" />
+        <div class="hint">Reads any language label and translates it into your selected language.</div>
       </div>
 
       <div class="divider"></div>
 
       <div class="row-2">
         <div class="field">
-          <label for="sugarMax">Sugar warning (g+)</label>
+          <label for="sugarMax">Sugar alert (g+)</label>
           <input type="number" id="sugarMax" min="5" max="40" value="15" />
         </div>
         <div class="field">
@@ -687,7 +789,7 @@
       </div>
 
       <div class="actions" style="justify-content:space-between;">
-        <button class="text-link" id="btnClearAll" style="color:var(--red);">Reset device data</button>
+        <button class="link-btn" id="btnClearAll" style="color:var(--red);">Reset data</button>
         <div style="display:flex; gap:8px;">
           <button class="btn" id="btnCloseSettings">Close</button>
           <button class="btn primary" id="btnSaveSettings">Save</button>
@@ -696,7 +798,7 @@
     </div>
   </div>
 
-  <!-- Add Member Sheet -->
+  <!-- Add Family Member Sheet -->
   <div class="backdrop" id="profileSheet">
     <div class="sheet">
       <h3>Add family member</h3>
@@ -768,8 +870,8 @@
         <input type="text" id="mCross" placeholder="Peanuts" />
       </div>
       <div class="field" style="display:flex; gap:14px; flex-wrap:wrap;">
-        <label style="display:flex; align-items:center; gap:6px; color:var(--text);"><input type="checkbox" id="mHazard" /> Keep away from kids</label>
-        <label style="display:flex; align-items:center; gap:6px; color:var(--text);"><input type="checkbox" id="mUnclear" /> Blurry / unclear</label>
+        <label style="display:flex; align-items:center; gap:6px; color:var(--ink);"><input type="checkbox" id="mHazard" /> Keep away from kids</label>
+        <label style="display:flex; align-items:center; gap:6px; color:var(--ink);"><input type="checkbox" id="mUnclear" /> Blurry / unclear</label>
       </div>
       <div class="field">
         <label for="mRaw">Original text</label>
@@ -783,11 +885,63 @@
   </div>
 
   <script>
-    const STORE = "label_iq_clean_v1";
+    const STORE = "label_iq_pwa_v2";
     const VOICES = {
       child: "pFZP5JQG7iQjIQuC4Bku",
       adult: "EXAVITQu4vr4xnSDxMaL",
       senior: "JBFqnCBsd6RMkjVDRZzb"
+    };
+
+    const LANG_META = {
+      en: { name: "English", bcp: "en-US" },
+      ko: { name: "Korean", bcp: "ko-KR" },
+      es: { name: "Spanish", bcp: "es-ES" },
+      ja: { name: "Japanese", bcp: "ja-JP" }
+    };
+
+    const I18N = {
+      en: {
+        who: "Who is this for?", scan: "Scan a Label", code: "Code", type: "Type",
+        kid: "Kid", adult: "Adult", senior: "Senior", listen: "Listen", stop: "Stop",
+        details: "See label & why", compare: "For other family members", checks: "Rule checks",
+        raw: "Original label", edit: "Edit", add: "+ Add",
+        footer: "Ratings cannot be bought. Always verify the package if unsure.",
+        verdict: { safe: "Safe", sugar: "Just a little", check: "Check first", stop: "Don't use" },
+        barcodeTitle: "Global Barcode Lookup"
+      },
+      ko: {
+        who: "누가 사용할까요?", scan: "라벨 찍기", code: "바코드", type: "직접 입력",
+        kid: "아이", adult: "어른", senior: "어르신", listen: "듣기", stop: "정지",
+        details: "원문 및 판정 근거", compare: "다른 가족 판정", checks: "확인 항목",
+        raw: "라벨 원문", edit: "수정", add: "+ 추가",
+        footer: "신호등 판정은 돈으로 바뀌지 않습니다. 애매하면 포장을 직접 확인하세요.",
+        verdict: { safe: "괜찮아요", sugar: "조금만", check: "확인하세요", stop: "안 돼요" },
+        barcodeTitle: "전 세계 바코드 조회"
+      },
+      es: {
+        who: "¿Para quién es?", scan: "Escanear etiqueta", code: "Código", type: "Escribir",
+        kid: "Niño", adult: "Adulto", senior: "Mayor", listen: "Escuchar", stop: "Parar",
+        details: "Ver etiqueta y motivo", compare: "Para otros familiares", checks: "Controles",
+        raw: "Etiqueta original", edit: "Editar", add: "+ Añadir",
+        footer: "Las calificaciones no se compran. Verifica el envase si tienes dudas.",
+        verdict: { safe: "Seguro", sugar: "Solo un poco", check: "Verificar", stop: "No usar" },
+        barcodeTitle: "Búsqueda global de código"
+      },
+      ja: {
+        who: "誰が使いますか？", scan: "ラベルを撮る", code: "バーコード", type: "入力",
+        kid: "子ども", adult: "大人", senior: "シニア", listen: "聞く", stop: "停止",
+        details: "原文と判定理由", compare: "他の家族の判定", checks: "チェック項目",
+        raw: "元のラベル", edit: "編集", add: "+ 追加",
+        footer: "判定はお金で変わりません。迷ったら実物の表示を確認してください。",
+        verdict: { safe: "大丈夫", sugar: "少しだけ", check: "確認して", stop: "使わない" },
+        barcodeTitle: "世界バーコード検索"
+      }
+    };
+
+    const SHAPES = {
+      green: `<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#15803d"/><path d="M11.5 18.5l4.2 4.2 8.8-9.2" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      yellow: `<svg viewBox="0 0 36 36" fill="none"><path d="M18 3L34 31H2L18 3Z" fill="#b45309"/><path d="M18 13v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="25.5" r="1.8" fill="#fff"/></svg>`,
+      red: `<svg viewBox="0 0 36 36" fill="none"><polygon points="11.5,2 24.5,2 34,11.5 34,24.5 24.5,34 11.5,34 2,24.5 2,11.5" fill="#b91c1c"/><path d="M12.5 12.5l11 11M23.5 12.5l-11 11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`
     };
 
     const DEFAULT_PROFILES = [
@@ -825,23 +979,37 @@
       }
     ];
 
+    const PREGEN_CLIPS = new Set([
+      "crackers-green-safe-child", "crackers-green-safe-adult", "crackers-green-safe-senior",
+      "crackers-red-allergy-child", "crackers-red-allergy-adult", "crackers-red-allergy-senior",
+      "popcorn-yellow-sugar-child", "popcorn-yellow-sugar-adult", "popcorn-yellow-sugar-senior",
+      "detergent-red-hazard-child", "detergent-red-hazard-adult", "detergent-red-hazard-senior",
+      "detergent-green-safe-adult", "detergent-green-safe-senior",
+      "peanut-red-allergy-child", "peanut-red-allergy-adult", "peanut-red-allergy-senior",
+      "gummies-yellow-cross-child", "gummies-yellow-cross-adult", "gummies-yellow-cross-senior"
+    ]);
+
     let state = load();
     let profileId = state.profiles[0].id;
     let product = SAMPLES[0];
     let tone = state.profiles[0].role;
+    let lastVerdictKey = "";
     let photoBase64 = null;
     let photoMime = "image/jpeg";
-
-    const audioCache = new Map();
     let activeAudio = null;
     let lastMp3Url = null;
+    let deferredInstall = null;
+    let barcodeStream = null;
+    let barcodeTimer = null;
+    const audioCache = new Map();
 
     function load() {
       try {
         const s = JSON.parse(localStorage.getItem(STORE) || "null");
-        if (s?.profiles?.length) return { sugarMax: 15, washerType: "drum", elKey: "", elModel: "eleven_flash_v2_5", gemKey: "", ...s };
+        if (s?.profiles?.length) return { lang: "en", sugarMax: 15, washerType: "drum", elKey: "", elModel: "eleven_flash_v2_5", gemKey: "", ...s };
       } catch {}
       return {
+        lang: "en",
         profiles: JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
         sugarMax: 15,
         washerType: "drum",
@@ -853,21 +1021,22 @@
 
     function save() { localStorage.setItem(STORE, JSON.stringify(state)); }
     function getProfile(id = profileId) { return state.profiles.find(p => p.id === id) || state.profiles[0]; }
+    function t() { return I18N[state.lang] || I18N.en; }
 
     function evaluate(prod, prof) {
       let level = "green";
       let kind = "safe";
       const checks = [];
       const myAllergies = prof.allergies || [];
-      const hits = (prod.allergens || []).filter(a => myAllergies.includes(a));
-      const crossHits = (prod.cross || []).filter(a => myAllergies.includes(a));
+      const hits = (prod.allergens || []).filter(a => myAllergies.some(m => m.toLowerCase() === a.toLowerCase()));
+      const crossHits = (prod.cross || []).filter(a => myAllergies.some(m => m.toLowerCase() === a.toLowerCase()));
 
       if (prod.hazard) {
         if (prof.role === "child" || prof.age < 13) {
           level = "red"; kind = "hazard";
           checks.push("Red · Keep away from children warning");
         } else {
-          checks.push("Note · Child safety warning present (safe with proper adult use)");
+          checks.push("Info · Child safety warning (adult use only)");
         }
       }
       if (hits.length) {
@@ -893,20 +1062,156 @@
         }
       }
 
-      let title = "Safe";
-      if (level === "red") title = "Don't use";
-      else if (level === "yellow") title = (kind === "cross" || kind === "unclear") ? "Check first" : "Just a little";
+      const tx = t().verdict;
+      let title = tx.safe;
+      if (level === "red") title = tx.stop;
+      else if (level === "yellow") title = (kind === "cross" || kind === "unclear") ? tx.check : tx.sugar;
 
-      const dose = state.washerType === "drum" ? "40 ml is enough for our front-load washer." : "Use 30 to 70 ml for our top-load washer.";
-      const speech = makeSpeech({ prod, prof, level, kind, hits, crossHits, dose });
-      return { level, title, kind, checks, speech };
+      const speech = makeSpeech({ prod, prof, level, kind, hits, crossHits });
+      return { level, kind, title, checks, speech };
     }
 
-    function makeSpeech({ prod, prof, level, kind, hits, crossHits, dose }) {
+    function makeSpeech({ prod, prof, level, kind, hits, crossHits }) {
+      // If Gemini already generated localized sentences for the active language, use them!
+      if (prod.customSpeech && prod.customSpeechLang === state.lang && level === prod.customSpeechLevel) {
+        return prod.customSpeech;
+      }
+
+      const doseDrum = {
+        en: "40 ml is enough for our front-load washer.",
+        ko: "우리 집 드럼세탁기(7kg 이상)엔 40ml면 충분해요.",
+        es: "40 ml son suficientes para nuestra lavadora frontal.",
+        ja: "ドラム式洗濯機（7kg以上）なら40mlで十分です。"
+      };
+      const doseTop = {
+        en: "Use 30 to 70 ml for our top-load washer.",
+        ko: "우리 집 일반세탁기엔 30~70ml를 넣으세요.",
+        es: "Usa de 30 a 70 ml en nuestra lavadora vertical.",
+        ja: "縦型洗濯機なら30〜70mlを使ってください。"
+      };
+      const dose = (state.washerType === "drum" ? doseDrum : doseTop)[state.lang] || doseDrum.en;
+      const hitStr = hits.join(", ");
+      const crossStr = crossHits.join(", ");
+
+      if (state.lang === "ko") {
+        if (level === "red" && kind === "allergy") return {
+          child: `잠깐! ${hitStr} 성분이 들어 있어. 다른 간식 먹자.`,
+          adult: `${prof.name}님에게 맞지 않는 ${hitStr} 성분이 있어요. 주지 마세요.`,
+          senior: `${hitStr}이 들어 있어서 드시면 안 돼요.`
+        };
+        if (level === "red" && kind === "hazard") return {
+          child: "곰돌이가 있어도 장난감이 아니야! 만지면 안 돼.",
+          adult: "어린이 손이 닿지 않게 보관하세요. 마시지 마세요.",
+          senior: "아이가 만지면 위험해요. 높은 곳에 두세요."
+        };
+        if (level === "yellow" && kind === "cross") return {
+          child: `어른한테 먼저 물어보자! ${crossStr} 만든 곳에서 같이 만들었대.`,
+          adult: `${crossStr}과 같은 제조시설에서 만들었습니다. 보호자가 확인하세요.`,
+          senior: `같은 공장에서 ${crossStr}도 만들었어요. 먼저 확인해 주세요.`
+        };
+        if (level === "yellow" && kind === "unclear") return {
+          child: "글씨가 잘 안 보여! 어른한테 보여 주자.",
+          adult: "라벨이 흐립니다. 다시 찍거나 원문을 직접 확인하세요.",
+          senior: "글씨가 흐려서 정확히 못 읽었어요. 다시 찍어 주세요."
+        };
+        if (level === "yellow" && kind === "sugar") return {
+          child: `설탕이 아주 많아(${prod.sugarG}g)! 반만 먹고 나머지는 내일 먹자.`,
+          adult: `당류가 ${prod.sugarG}g으로 많아요. 나눠 먹는 걸 권장해요.`,
+          senior: `설탕이 많아요(${prod.sugarG}g). 조금만 드세요.`
+        };
+        if (prod.category === "chemical") return {
+          child: "어른이 쓰는 세제야. 만지지 마!",
+          adult: dose,
+          senior: `${dose} 아이 손 닿지 않게 두세요.`
+        };
+        return {
+          child: "괜찮아! 안심하고 먹어도 돼.",
+          adult: `${prof.name}님 기준 문제 성분이 확인되지 않았습니다.`,
+          senior: "드셔도 괜찮아요. 문제 성분이 보이지 않아요."
+        };
+      }
+
+      if (state.lang === "es") {
+        if (level === "red" && kind === "allergy") return {
+          child: `¡Alto! Esto tiene ${hitStr}. Elijamos otro bocadillo.`,
+          adult: `No se lo des a ${prof.name}. Contiene ${hitStr}.`,
+          senior: `No lo use. Contiene ${hitStr}.`
+        };
+        if (level === "red" && kind === "hazard") return {
+          child: "¡No es un juguete! No lo toques ni lo bebas.",
+          adult: "Mantener fuera del alcance de los niños. No ingerir.",
+          senior: "Guárdelo lejos de los niños. Es peligroso si se traga."
+        };
+        if (level === "yellow" && kind === "cross") return {
+          child: `¡Pregunta a un adulto! Se fabricó cerca de ${crossStr}.`,
+          adult: `Instalación compartida con ${crossStr}. Verifique antes de servir.`,
+          senior: `Fabricado donde se procesa ${crossStr}. Por favor verifique.`
+        };
+        if (level === "yellow" && kind === "unclear") return {
+          child: "No puedo leerlo bien. Muéstraselo a un adulto.",
+          adult: "Etiqueta borrosa. Vuelva a tomar la foto o lea el envase.",
+          senior: "La letra no se ve bien. Revise el envase."
+        };
+        if (level === "yellow" && kind === "sugar") return {
+          child: `¡Mucha azúcar (${prod.sugarG}g)! Comamos solo la mitad.`,
+          adult: `Alto en azúcar (${prod.sugarG}g). Mejor compartir.`,
+          senior: `Muy dulce (${prod.sugarG}g de azúcar). Solo un poco.`
+        };
+        if (prod.category === "chemical") return {
+          child: "Solo los adultos usan esto.",
+          adult: dose,
+          senior: `${dose} Manténgalo lejos de los niños.`
+        };
+        return {
+          child: "¡Bien! Parece seguro para ti.",
+          adult: `Sin ingredientes marcados para ${prof.name}.`,
+          senior: "Parece seguro. No se encontraron alertas."
+        };
+      }
+
+      if (state.lang === "ja") {
+        if (level === "red" && kind === "allergy") return {
+          child: `ストップ！${hitStr}が入っているよ。別のおやつにしよう。`,
+          adult: `${prof.name}さんに合わない${hitStr}が含まれています。`,
+          senior: `${hitStr}が入っているので、使わないでください。`
+        };
+        if (level === "red" && kind === "hazard") return {
+          child: "おもちゃじゃないよ！触ったり飲んだりしないで。",
+          adult: "子どもの手の届かない所に保管してください。",
+          senior: "子どもが触らない高い場所に置いてください。"
+        };
+        if (level === "yellow" && kind === "cross") return {
+          child: `大人に聞いてから！${crossStr}と同じ工場で作られたよ。`,
+          adult: `${crossStr}と同一工場で製造されています。確認してください。`,
+          senior: `同じ工場で${crossStr}を扱っています。確認してください。`
+        };
+        if (level === "yellow" && kind === "unclear") return {
+          child: "文字がよく見えないよ。大人に見せよう。",
+          adult: "ラベルが不鮮明です。撮り直すか実物を確認してください。",
+          senior: "文字がぼやけています。もう一度撮ってください。"
+        };
+        if (level === "yellow" && kind === "sugar") return {
+          child: `お砂糖が多いよ（${prod.sugarG}g）。半分だけにしよう。`,
+          adult: `糖類が${prod.sugarG}gと多めです。分けて食べましょう。`,
+          senior: `甘い成分が多いです（${prod.sugarG}g）。少しずつどうぞ。`
+        };
+        if (prod.category === "chemical") return {
+          child: "大人が使う洗剤だよ。触らないでね。",
+          adult: dose,
+          senior: `${dose} 子どもの手が届かない所に。`
+        };
+        return {
+          child: "大丈夫！安心して食べていいよ。",
+          adult: `${prof.name}さんの対象アレルゲンは見つかりませんでした。`,
+          senior: "問題のある成分は見つかりませんでした。"
+        };
+      }
+
+      // English default
       if (level === "red" && kind === "allergy") return {
-        child: `Stop! This has ${hits.join(", ")} inside. Let's pick another snack.`,
-        adult: `Do not give this to ${prof.name}. It contains ${hits.join(", ")}.`,
-        senior: `Do not use this. It contains ${hits.join(", ")}.`
+        child: `Stop! This has ${hitStr} inside. Let's pick another snack.`,
+        adult: `Do not give this to ${prof.name}. It contains ${hitStr}.`,
+        senior: `Do not use this. It contains ${hitStr}.`
       };
       if (level === "red" && kind === "hazard") return {
         child: "Not a toy or food! Don't touch or drink this.",
@@ -914,9 +1219,9 @@
         senior: "Keep away from kids. It is dangerous if swallowed."
       };
       if (level === "yellow" && kind === "cross") return {
-        child: `Ask a grown-up first! It was made near ${crossHits.join(", ")}.`,
-        adult: `Shared facility with ${crossHits.join(", ")}. Check carefully before serving.`,
-        senior: `Made in the same factory as ${crossHits.join(", ")}. Please check first.`
+        child: `Ask a grown-up first! It was made near ${crossStr}.`,
+        adult: `Shared facility with ${crossStr}. Check carefully before serving.`,
+        senior: `Made in the same factory as ${crossStr}. Please check first.`
       };
       if (level === "yellow" && kind === "unclear") return {
         child: "I can't read this clearly. Show a grown-up first.",
@@ -940,101 +1245,8 @@
       };
     }
 
-    function render() {
-      // Connection indicator
-      const dot = document.getElementById("connDot");
-      dot.classList.toggle("on", Boolean(state.elKey && state.gemKey));
-
-      // Profile chips
-      const pc = document.getElementById("profileChips");
-      pc.innerHTML = "";
-      state.profiles.forEach(p => {
-        const b = document.createElement("button");
-        b.className = "chip" + (p.id === profileId ? " active" : "");
-        b.textContent = p.name;
-        b.onclick = () => {
-          stopAudio();
-          profileId = p.id;
-          tone = p.role;
-          render();
-        };
-        pc.appendChild(b);
-      });
-      const add = document.createElement("button");
-      add.className = "chip add";
-      add.textContent = "+ Add";
-      add.onclick = () => document.getElementById("profileSheet").classList.add("open");
-      pc.appendChild(add);
-
-      // Sample chips
-      const sc = document.getElementById("sampleChips");
-      sc.innerHTML = "";
-      SAMPLES.forEach(s => {
-        const b = document.createElement("button");
-        b.className = "sample-btn" + (product.id === s.id ? " active" : "");
-        b.textContent = s.label;
-        b.onclick = () => {
-          stopAudio();
-          product = s;
-          render();
-        };
-        sc.appendChild(b);
-      });
-
-      // Result
-      const prof = getProfile();
-      const res = evaluate(product, prof);
-      const card = document.getElementById("resultCard");
-      card.className = `result ${res.level}`;
-      document.getElementById("verdictTitle").textContent = res.title;
-      document.getElementById("verdictSub").textContent = `${prof.name} · ${product.name}`;
-
-      document.querySelectorAll(".seg button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tone === tone);
-      });
-
-      const exp = document.getElementById("explanationText");
-      exp.textContent = res.speech[tone] || res.speech.adult;
-      exp.classList.toggle("senior", tone === "senior");
-
-      document.getElementById("btnSaveMp3").style.display = "none";
-      const clipId = getPregenClipId(product, res, tone);
-      document.getElementById("voiceNote").textContent = clipId
-        ? "ElevenLabs studio voice ready"
-        : state.elKey
-          ? "Ready · Live ElevenLabs voice"
-          : "Browser voice · Add ElevenLabs key for custom scans";
-
-      // Details
-      document.getElementById("checkList").innerHTML = res.checks.map(c => `<li>${c}</li>`).join("");
-      document.getElementById("rawText").textContent = product.raw || "(No label text)";
-      const fc = document.getElementById("familyCompare");
-      fc.innerHTML = state.profiles.map(p => {
-        const r = evaluate(product, p);
-        return `<button class="fc-item" data-id="${p.id}"><span class="fc-dot ${r.level}"></span>${p.name}: ${r.title}</button>`;
-      }).join("");
-      fc.querySelectorAll("button").forEach(b => {
-        b.onclick = () => {
-          stopAudio();
-          profileId = b.dataset.id;
-          tone = getProfile().role;
-          render();
-        };
-      });
-    }
-
-    // Pre-generated ElevenLabs MP3 clips committed in ./audio/ (no API key needed for demo!)
-    const PREGEN_CLIPS = new Set([
-      "crackers-green-safe-child", "crackers-green-safe-adult", "crackers-green-safe-senior",
-      "crackers-red-allergy-child", "crackers-red-allergy-adult", "crackers-red-allergy-senior",
-      "popcorn-yellow-sugar-child", "popcorn-yellow-sugar-adult", "popcorn-yellow-sugar-senior",
-      "detergent-red-hazard-child", "detergent-red-hazard-adult", "detergent-red-hazard-senior",
-      "detergent-green-safe-adult", "detergent-green-safe-senior",
-      "peanut-red-allergy-child", "peanut-red-allergy-adult", "peanut-red-allergy-senior",
-      "gummies-yellow-cross-child", "gummies-yellow-cross-adult", "gummies-yellow-cross-senior"
-    ]);
-
     function getPregenClipId(prod, res, targetTone) {
+      if (state.lang !== "en") return null;
       const id = `${prod.id}-${res.level}-${res.kind}-${targetTone}`;
       if (!PREGEN_CLIPS.has(id)) return null;
       if (prod.id === "detergent" && res.level === "green" && state.washerType !== "drum") return null;
@@ -1045,6 +1257,99 @@
       return id;
     }
 
+    function render() {
+      const tx = t();
+      document.documentElement.lang = state.lang;
+      document.getElementById("langSelect").value = state.lang;
+      document.getElementById("lblWho").textContent = tx.who;
+      document.getElementById("lblScan").textContent = tx.scan;
+      document.getElementById("lblBarcode").textContent = tx.code;
+      document.getElementById("btnManual").textContent = tx.type;
+      document.getElementById("tabChild").textContent = tx.kid;
+      document.getElementById("tabAdult").textContent = tx.adult;
+      document.getElementById("tabSenior").textContent = tx.senior;
+      document.getElementById("lblDetails").textContent = tx.details;
+      document.getElementById("lblFamilyCompare").textContent = tx.compare;
+      document.getElementById("lblChecks").textContent = tx.checks;
+      document.getElementById("lblRaw").textContent = tx.raw;
+      document.getElementById("btnEditLabel").textContent = tx.edit;
+      document.getElementById("lblFooter").textContent = tx.footer;
+      document.getElementById("lblBarcodeTitle").textContent = tx.barcodeTitle;
+
+      // Profile chips
+      const pc = document.getElementById("profileChips");
+      pc.innerHTML = "";
+      state.profiles.forEach(p => {
+        const b = document.createElement("button");
+        b.className = "chip" + (p.id === profileId ? " active" : "");
+        b.textContent = p.name;
+        b.onclick = () => { stopAudio(); profileId = p.id; tone = p.role; render(); };
+        pc.appendChild(b);
+      });
+      const add = document.createElement("button");
+      add.className = "chip ghost";
+      add.textContent = tx.add;
+      add.onclick = () => document.getElementById("profileSheet").classList.add("open");
+      pc.appendChild(add);
+
+      // Sample chips
+      const sc = document.getElementById("sampleChips");
+      sc.innerHTML = "";
+      SAMPLES.forEach(s => {
+        const b = document.createElement("button");
+        b.className = "sample" + (product.id === s.id ? " active" : "");
+        b.textContent = s.label;
+        b.onclick = () => { stopAudio(); product = s; render(); };
+        sc.appendChild(b);
+      });
+
+      // Evaluate & Verdict
+      const prof = getProfile();
+      const res = evaluate(product, prof);
+      const card = document.getElementById("verdictCard");
+      card.className = `verdict-card ${res.level}`;
+      document.getElementById("shapeIcon").innerHTML = SHAPES[res.level];
+      document.getElementById("verdictTitle").textContent = res.title;
+      document.getElementById("verdictSub").textContent = `${prof.name} · ${product.name}`;
+
+      // Haptic warning on NEW red verdict
+      const vKey = `${product.id}-${prof.id}-${res.level}`;
+      if (res.level === "red" && vKey !== lastVerdictKey && navigator.vibrate) {
+        navigator.vibrate([120, 60, 120]);
+      }
+      lastVerdictKey = vKey;
+
+      document.querySelectorAll(".seg button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tone === tone);
+      });
+
+      const msg = document.getElementById("messageText");
+      msg.textContent = res.speech[tone] || res.speech.adult;
+      msg.classList.toggle("senior", tone === "senior");
+
+      document.getElementById("lblListen").textContent = tx.listen;
+      document.getElementById("btnMp3").style.display = "none";
+
+      const clipId = getPregenClipId(product, res, tone);
+      document.getElementById("voiceHint").textContent = clipId
+        ? "ElevenLabs studio voice · offline ready"
+        : state.elKey
+          ? "Live ElevenLabs voice"
+          : `${LANG_META[state.lang].name} device voice`;
+
+      document.getElementById("checkList").innerHTML = res.checks.map(c => `<li>${c}</li>`).join("");
+      document.getElementById("rawText").textContent = product.raw || "(No label text)";
+
+      const fc = document.getElementById("familyCompare");
+      fc.innerHTML = state.profiles.map(p => {
+        const r = evaluate(product, p);
+        return `<button class="compare-btn" data-id="${p.id}"><span class="c-dot ${r.level}"></span>${p.name}: ${r.title}</button>`;
+      }).join("");
+      fc.querySelectorAll("button").forEach(b => {
+        b.onclick = () => { stopAudio(); profileId = b.dataset.id; tone = getProfile().role; render(); };
+      });
+    }
+
     // Audio
     function stopAudio() {
       if (activeAudio) { activeAudio.pause(); activeAudio.currentTime = 0; activeAudio = null; }
@@ -1052,25 +1357,22 @@
       const btn = document.getElementById("btnListen");
       btn.classList.remove("speaking");
       btn.disabled = false;
-      btn.textContent = "Listen";
+      document.getElementById("lblListen").textContent = t().listen;
     }
 
     async function fetchElevenLabs(text, targetTone) {
       const voiceId = VOICES[targetTone] || VOICES.adult;
       const speed = targetTone === "senior" ? 0.85 : 0.98;
-      const key = `${voiceId}|${state.elModel}|${text}`;
+      const modelId = state.lang === "en" ? (state.elModel || "eleven_flash_v2_5") : "eleven_multilingual_v2";
+      const key = `${voiceId}|${modelId}|${text}`;
       if (audioCache.has(key)) return audioCache.get(key);
 
       const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
         method: "POST",
-        headers: {
-          "xi-api-key": state.elKey,
-          "Content-Type": "application/json",
-          "Accept": "audio/mpeg"
-        },
+        headers: { "xi-api-key": state.elKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
         body: JSON.stringify({
           text,
-          model_id: state.elModel || "eleven_flash_v2_5",
+          model_id: modelId,
           voice_settings: { stability: targetTone === "senior" ? 0.72 : 0.45, similarity_boost: 0.75, speed }
         })
       });
@@ -1082,72 +1384,63 @@
 
     document.getElementById("btnListen").onclick = async () => {
       const btn = document.getElementById("btnListen");
-      const note = document.getElementById("voiceNote");
+      const hint = document.getElementById("voiceHint");
       if (btn.classList.contains("speaking")) return stopAudio();
 
       const res = evaluate(product, getProfile());
       const text = `${res.title}. ${res.speech[tone] || res.speech.adult}`;
       const pregenId = getPregenClipId(product, res, tone);
 
-      // 1. Instant pre-generated ElevenLabs studio MP3 (zero key, zero wait!)
       if (pregenId) {
-        const mp3Path = `./audio/${pregenId}.mp3`;
-        lastMp3Url = mp3Path;
-        document.getElementById("btnSaveMp3").style.display = "inline-block";
-        activeAudio = new Audio(mp3Path);
+        const url = `./audio/${pregenId}.mp3`;
+        lastMp3Url = url;
+        document.getElementById("btnMp3").style.display = "inline-block";
+        activeAudio = new Audio(url);
         activeAudio.onended = activeAudio.onerror = stopAudio;
         btn.classList.add("speaking");
-        btn.textContent = "Stop";
-        note.textContent = "Playing ElevenLabs studio voice";
-        try {
-          await activeAudio.play();
-          return;
-        } catch {
-          stopAudio();
-        }
+        document.getElementById("lblListen").textContent = t().stop;
+        hint.textContent = "Playing ElevenLabs studio voice";
+        try { await activeAudio.play(); return; } catch { stopAudio(); }
       }
 
-      // 2. Fallback to browser speech if no live key
       if (!state.elKey) {
-        if (!("speechSynthesis" in window)) { note.textContent = "Speech not supported on this browser."; return; }
+        if (!("speechSynthesis" in window)) { hint.textContent = "Speech not supported."; return; }
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-US";
-        u.rate = tone === "senior" ? 0.82 : 0.96;
+        u.lang = LANG_META[state.lang].bcp;
+        u.rate = tone === "senior" ? 0.84 : 0.96;
         u.onend = u.onerror = stopAudio;
         btn.classList.add("speaking");
-        btn.textContent = "Stop";
-        note.textContent = "Playing browser voice (add ElevenLabs key for custom scans)";
+        document.getElementById("lblListen").textContent = t().stop;
         speechSynthesis.speak(u);
         return;
       }
 
-      // 3. Live ElevenLabs generation for custom / scanned products
       btn.disabled = true;
-      btn.textContent = "Loading...";
+      document.getElementById("lblListen").textContent = "...";
       try {
         const url = await fetchElevenLabs(text, tone);
         lastMp3Url = url;
-        document.getElementById("btnSaveMp3").style.display = "inline-block";
+        document.getElementById("btnMp3").style.display = "inline-block";
         activeAudio = new Audio(url);
         activeAudio.onended = activeAudio.onerror = stopAudio;
         btn.disabled = false;
         btn.classList.add("speaking");
-        btn.textContent = "Stop";
-        note.textContent = "Playing live ElevenLabs voice";
+        document.getElementById("lblListen").textContent = t().stop;
+        hint.textContent = "Playing live ElevenLabs voice";
         await activeAudio.play();
       } catch (e) {
         stopAudio();
-        note.textContent = `ElevenLabs failed (${e.message}). Using browser voice.`;
+        hint.textContent = `Voice fallback (${e.message})`;
         if ("speechSynthesis" in window) {
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = "en-US";
-          u.rate = tone === "senior" ? 0.82 : 0.96;
+          u.lang = LANG_META[state.lang].bcp;
+          u.rate = tone === "senior" ? 0.84 : 0.96;
           speechSynthesis.speak(u);
         }
       }
     };
 
-    document.getElementById("btnSaveMp3").onclick = () => {
+    document.getElementById("btnMp3").onclick = () => {
       if (!lastMp3Url) return;
       const a = document.createElement("a");
       a.href = lastMp3Url;
@@ -1159,8 +1452,15 @@
       btn.onclick = () => { stopAudio(); tone = btn.dataset.tone; render(); };
     });
 
-    // Camera / Upload
-    document.getElementById("photoInput").onchange = async (e) => {
+    document.getElementById("langSelect").onchange = (e) => {
+      stopAudio();
+      state.lang = e.target.value;
+      save();
+      render();
+    };
+
+    // Camera Photo OCR (reads ANY language -> outputs in selected language)
+    document.getElementById("photoInput").onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       photoMime = file.type || "image/jpeg";
@@ -1169,14 +1469,13 @@
         const dataUrl = reader.result;
         photoBase64 = String(dataUrl).split(",")[1];
         document.getElementById("photoThumb").src = dataUrl;
-        document.getElementById("photoName").textContent = file.name || "Captured label";
+        document.getElementById("photoName").textContent = file.name || "Label photo";
         document.getElementById("photoBar").classList.add("show");
         if (state.gemKey) {
-          document.getElementById("photoStatus").textContent = "Photo ready — tap Analyze";
           document.getElementById("btnAnalyze").style.display = "inline-block";
           await analyzePhoto();
         } else {
-          document.getElementById("photoStatus").textContent = "Add Gemini key in Settings or Type label";
+          document.getElementById("photoStatus").textContent = "Add Gemini key in Settings, or use Barcode / Type";
           document.getElementById("btnAnalyze").style.display = "none";
         }
       };
@@ -1187,11 +1486,15 @@
       if (!photoBase64 || !state.gemKey) return;
       const btn = document.getElementById("btnAnalyze");
       const status = document.getElementById("photoStatus");
+      const outLang = LANG_META[state.lang].name;
       btn.disabled = true;
-      status.textContent = "Reading label...";
+      status.textContent = "Reading & translating label...";
       try {
-        const prompt = `Read this product label strictly from visible text. Return ONLY JSON. If blurry/unreadable set unclear=true. Allergens in English Title Case (Peanuts, Milk, Soy, Wheat, Eggs, Tree Nuts, Shellfish).
-{"name":"Product name","category":"food|chemical|cosmetic","allergens":[],"cross":[],"sugarG":0,"hazard":false,"unclear":false,"raw":"Short summary of visible text"}`;
+        const prompt = `Read this product label in ANY language strictly from visible text. Never guess; if blurry or unreadable set unclear=true.
+Translate allergens into standard English Title Case (Peanuts, Milk, Soy, Wheat, Eggs, Tree Nuts, Shellfish).
+Write name and raw in ${outLang}.
+Return ONLY JSON:
+{"name":"Product name","category":"food|chemical|cosmetic","allergens":[],"cross":[],"sugarG":0,"hazard":false,"unclear":false,"raw":"Short summary of visible ingredients and warnings"}`;
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(state.gemKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1206,7 +1509,7 @@
         product = {
           id: "scan-" + Date.now(),
           label: "Scan",
-          name: parsed.name || "Scanned product",
+          name: parsed.name || "Scanned item",
           category: parsed.category || "food",
           allergens: Array.isArray(parsed.allergens) ? parsed.allergens : [],
           cross: Array.isArray(parsed.cross) ? parsed.cross : [],
@@ -1215,31 +1518,133 @@
           unclear: Boolean(parsed.unclear),
           raw: parsed.raw || "(No text extracted)"
         };
-        status.textContent = "Done — check result below";
+        status.textContent = "Done";
         render();
       } catch (err) {
-        status.textContent = `Could not read photo (${err.message})`;
+        status.textContent = `Could not read (${err.message})`;
       } finally {
         btn.disabled = false;
       }
     }
     document.getElementById("btnAnalyze").onclick = analyzePhoto;
 
+    // Global Barcode Lookup (Open Food Facts)
+    function normalizeAllergen(tag) {
+      const clean = String(tag).replace(/^[a-z]{2}:/, "").replace(/-/g, " ").toLowerCase();
+      if (clean.includes("peanut")) return "Peanuts";
+      if (clean.includes("milk") || clean.includes("lactose")) return "Milk";
+      if (clean.includes("soy")) return "Soy";
+      if (clean.includes("wheat") || clean.includes("gluten")) return "Wheat";
+      if (clean.includes("egg")) return "Eggs";
+      if (clean.includes("nut")) return "Tree Nuts";
+      if (clean.includes("crust") || clean.includes("shell") || clean.includes("shrimp")) return "Shellfish";
+      return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : "";
+    }
+
+    async function lookupBarcode(code) {
+      const cleanCode = String(code || "").replace(/\D/g, "");
+      const status = document.getElementById("barcodeStatus");
+      if (cleanCode.length < 8) { status.textContent = "Enter a valid 8–14 digit barcode."; return; }
+      status.textContent = "Searching Open Food Facts...";
+      try {
+        const resp = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cleanCode}.json?fields=product_name,product_name_en,brands,allergens_tags,traces_tags,nutriments,ingredients_text,ingredients_text_en`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        if (json.status !== 1 || !json.product) {
+          status.textContent = "Not found in Open Food Facts. Try scanning the label photo instead.";
+          return;
+        }
+        const p = json.product;
+        const name = p.product_name_en || p.product_name || p.brands || `Item ${cleanCode}`;
+        const allergens = [...new Set((p.allergens_tags || []).map(normalizeAllergen).filter(Boolean))];
+        const cross = [...new Set((p.traces_tags || []).map(normalizeAllergen).filter(Boolean))];
+        const sugarServing = Number(p.nutriments?.sugars_serving);
+        const sugar100 = Number(p.nutriments?.sugars_100g);
+        const sugarG = Number.isFinite(sugarServing) && sugarServing > 0
+          ? Math.round(sugarServing)
+          : (Number.isFinite(sugar100) ? Math.round(sugar100) : 0);
+        const ing = p.ingredients_text_en || p.ingredients_text || "(No ingredient text listed)";
+
+        product = {
+          id: "bc-" + cleanCode,
+          label: "Barcode",
+          name,
+          category: "food",
+          allergens,
+          cross,
+          sugarG,
+          hazard: false,
+          unclear: false,
+          raw: `Barcode: ${cleanCode} (Open Food Facts)\nSugar: ${sugarG}g${sugarServing > 0 ? " / serving" : " / 100g"}\nAllergens: ${allergens.join(", ") || "None listed"}\nShared facility: ${cross.join(", ") || "None listed"}\nIngredients: ${ing}`
+        };
+        stopBarcodeCam();
+        document.getElementById("barcodeSheet").classList.remove("open");
+        render();
+      } catch (e) {
+        status.textContent = `Lookup failed (${e.message}).`;
+      }
+    }
+
+    function stopBarcodeCam() {
+      if (barcodeTimer) { clearInterval(barcodeTimer); barcodeTimer = null; }
+      if (barcodeStream) { barcodeStream.getTracks().forEach(tr => tr.stop()); barcodeStream = null; }
+      const v = document.getElementById("barcodeVideo");
+      v.style.display = "none";
+      v.srcObject = null;
+    }
+
+    document.getElementById("btnBarcode").onclick = async () => {
+      document.getElementById("barcodeStatus").textContent = "Free global database. No API key required.";
+      document.getElementById("barcodeSheet").classList.add("open");
+      if ("BarcodeDetector" in window && navigator.mediaDevices?.getUserMedia) {
+        try {
+          const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+          barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          const video = document.getElementById("barcodeVideo");
+          video.srcObject = barcodeStream;
+          video.style.display = "block";
+          await video.play();
+          barcodeTimer = setInterval(async () => {
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length && codes[0].rawValue) {
+                document.getElementById("barcodeInput").value = codes[0].rawValue;
+                stopBarcodeCam();
+                await lookupBarcode(codes[0].rawValue);
+              }
+            } catch {}
+          }, 400);
+        } catch {
+          stopBarcodeCam();
+        }
+      }
+    };
+    document.getElementById("btnCloseBarcode").onclick = () => {
+      stopBarcodeCam();
+      document.getElementById("barcodeSheet").classList.remove("open");
+    };
+    document.getElementById("btnLookupBarcode").onclick = () => lookupBarcode(document.getElementById("barcodeInput").value);
+    document.querySelectorAll(".barcode-quick button").forEach(b => {
+      b.onclick = () => {
+        document.getElementById("barcodeInput").value = b.dataset.code;
+        lookupBarcode(b.dataset.code);
+      };
+    });
+
     // Settings Sheet
-    function openSettings() {
+    document.getElementById("btnSettings").onclick = () => {
       document.getElementById("elKey").value = state.elKey;
       document.getElementById("elModel").value = state.elModel;
       document.getElementById("gemKey").value = state.gemKey;
       document.getElementById("sugarMax").value = state.sugarMax;
       document.getElementById("washerType").value = state.washerType;
-      document.getElementById("elBadge").textContent = state.elKey ? "Key saved" : "Not connected";
-      document.getElementById("elBadge").className = "pill-status" + (state.elKey ? " ok" : "");
-      document.getElementById("gemBadge").textContent = state.gemKey ? "Key saved" : "Not connected";
-      document.getElementById("gemBadge").className = "pill-status" + (state.gemKey ? " ok" : "");
+      document.getElementById("elBadge").textContent = state.elKey ? "Saved" : "Optional";
+      document.getElementById("elBadge").className = "pill-state" + (state.elKey ? " ok" : "");
+      document.getElementById("gemBadge").textContent = state.gemKey ? "Saved" : "Not set";
+      document.getElementById("gemBadge").className = "pill-state" + (state.gemKey ? " ok" : "");
       document.getElementById("elTestMsg").textContent = "";
       document.getElementById("settingsSheet").classList.add("open");
-    }
-    document.getElementById("btnSettings").onclick = openSettings;
+    };
     document.getElementById("btnCloseSettings").onclick = () => document.getElementById("settingsSheet").classList.remove("open");
     document.getElementById("btnSaveSettings").onclick = () => {
       state.elKey = document.getElementById("elKey").value.trim();
@@ -1261,18 +1666,18 @@
       save();
       msg.textContent = "Testing...";
       try {
-        const url = await fetchElevenLabs("Hi! LABEL IQ is connected.", "adult");
+        const url = await fetchElevenLabs("LABEL IQ voice is connected.", "adult");
         await new Audio(url).play();
-        msg.textContent = "Connected and playing!";
+        msg.textContent = "Connected.";
         document.getElementById("elBadge").textContent = "Connected";
-        document.getElementById("elBadge").className = "pill-status ok";
+        document.getElementById("elBadge").className = "pill-state ok";
         render();
       } catch (e) {
-        msg.textContent = `Connection failed: ${e.message}`;
+        msg.textContent = `Error: ${e.message}`;
       }
     };
     document.getElementById("btnClearAll").onclick = () => {
-      if (!confirm("Delete all local settings and profiles?")) return;
+      if (!confirm("Reset all local profiles and keys?")) return;
       stopAudio();
       audioCache.clear();
       localStorage.removeItem(STORE);
@@ -1334,6 +1739,23 @@
       document.getElementById("labelSheet").classList.remove("open");
       render();
     };
+
+    // PWA Install prompt + Service Worker registration
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstall = e;
+      document.getElementById("btnInstall").classList.add("show");
+    });
+    document.getElementById("btnInstall").onclick = async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+      deferredInstall = null;
+      document.getElementById("btnInstall").classList.remove("show");
+    };
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
 
     render();
   </script>

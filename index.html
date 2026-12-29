@@ -1457,22 +1457,58 @@
       render();
     };
 
+    // Compress large mobile camera photos (12MP-48MP -> max 1280px JPEG ~150KB)
+    function resizeImageToJpeg(file, maxDim = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve({ dataUrl: reader.result, base64: String(reader.result).split(",")[1], mime: file.type || "image/jpeg" });
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({ dataUrl, base64: dataUrl.split(",")[1], mime: "image/jpeg" });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     // Camera Photo OCR (reads ANY language -> outputs in selected language)
-    document.getElementById("photoInput").onchange = (e) => {
+    document.getElementById("photoInput").onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      photoMime = file.type || "image/jpeg";
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = reader.result;
-        photoBase64 = String(dataUrl).split(",")[1];
-        document.getElementById("photoThumb").src = dataUrl;
-        document.getElementById("photoName").textContent = file.name || "Label photo";
-        document.getElementById("photoBar").classList.add("show");
+      document.getElementById("photoBar").classList.add("show");
+      document.getElementById("photoName").textContent = file.name || "Label photo";
+      document.getElementById("photoStatus").textContent = "Preparing photo...";
+      try {
+        const resized = await resizeImageToJpeg(file, 1280, 0.82);
+        photoBase64 = resized.base64;
+        photoMime = resized.mime;
+        document.getElementById("photoThumb").src = resized.dataUrl;
         document.getElementById("btnAnalyze").style.display = "inline-block";
         await analyzePhoto();
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        document.getElementById("photoStatus").textContent = `Photo error (${err.message})`;
+      } finally {
+        e.target.value = "";
+      }
     };
 
     async function analyzePhoto() {

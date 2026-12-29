@@ -1,4 +1,4 @@
-const CACHE_NAME = "label-iq-v3";
+const CACHE_NAME = "label-iq-v4";
 
 const CORE_ASSETS = [
   "./",
@@ -47,9 +47,27 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Never cache external API calls (Gemini, ElevenLabs, Open Food Facts)
+  // Never cache external API calls (Gemini, ElevenLabs, Open Food Facts, Worker proxy)
   if (url.origin !== self.location.origin) return;
 
+  // Network-first for HTML so phones always receive latest updates immediately
+  const isHtml = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
+  if (isHtml) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // Cache-first for icons and pre-generated MP3 audio
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

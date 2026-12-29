@@ -886,6 +886,7 @@
 
   <script>
     const STORE = "label_iq_pwa_v2";
+    const PROXY_URL = "https://label-iq-proxy.babyd.workers.dev";
     const VOICES = {
       child: "pFZP5JQG7iQjIQuC4Bku",
       adult: "EXAVITQu4vr4xnSDxMaL",
@@ -1367,15 +1368,24 @@
       const key = `${voiceId}|${modelId}|${text}`;
       if (audioCache.has(key)) return audioCache.get(key);
 
-      const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
-        method: "POST",
-        headers: { "xi-api-key": state.elKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
-        body: JSON.stringify({
-          text,
-          model_id: modelId,
-          voice_settings: { stability: targetTone === "senior" ? 0.72 : 0.45, similarity_boost: 0.75, speed }
-        })
-      });
+      let resp;
+      if (state.elKey) {
+        resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
+          method: "POST",
+          headers: { "xi-api-key": state.elKey, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+          body: JSON.stringify({
+            text,
+            model_id: modelId,
+            voice_settings: { stability: targetTone === "senior" ? 0.72 : 0.45, similarity_boost: 0.75, speed }
+          })
+        });
+      } else {
+        resp = await fetch(`${PROXY_URL}/tts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, tone: targetTone, lang: state.lang })
+        });
+      }
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const url = URL.createObjectURL(await resp.blob());
       audioCache.set(key, url);
@@ -1401,18 +1411,6 @@
         document.getElementById("lblListen").textContent = t().stop;
         hint.textContent = "Playing ElevenLabs studio voice";
         try { await activeAudio.play(); return; } catch { stopAudio(); }
-      }
-
-      if (!state.elKey) {
-        if (!("speechSynthesis" in window)) { hint.textContent = "Speech not supported."; return; }
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = LANG_META[state.lang].bcp;
-        u.rate = tone === "senior" ? 0.84 : 0.96;
-        u.onend = u.onerror = stopAudio;
-        btn.classList.add("speaking");
-        document.getElementById("lblListen").textContent = t().stop;
-        speechSynthesis.speak(u);
-        return;
       }
 
       btn.disabled = true;
@@ -1471,41 +1469,47 @@
         document.getElementById("photoThumb").src = dataUrl;
         document.getElementById("photoName").textContent = file.name || "Label photo";
         document.getElementById("photoBar").classList.add("show");
-        if (state.gemKey) {
-          document.getElementById("btnAnalyze").style.display = "inline-block";
-          await analyzePhoto();
-        } else {
-          document.getElementById("photoStatus").textContent = "Add Gemini key in Settings, or use Barcode / Type";
-          document.getElementById("btnAnalyze").style.display = "none";
-        }
+        document.getElementById("btnAnalyze").style.display = "inline-block";
+        await analyzePhoto();
       };
       reader.readAsDataURL(file);
     };
 
     async function analyzePhoto() {
-      if (!photoBase64 || !state.gemKey) return;
+      if (!photoBase64) return;
       const btn = document.getElementById("btnAnalyze");
       const status = document.getElementById("photoStatus");
       const outLang = LANG_META[state.lang].name;
       btn.disabled = true;
       status.textContent = "Reading & translating label...";
       try {
-        const prompt = `Read this product label in ANY language strictly from visible text. Never guess; if blurry or unreadable set unclear=true.
+        let parsed;
+        if (state.gemKey) {
+          const prompt = `Read this product label in ANY language strictly from visible text. Never guess; if blurry or unreadable set unclear=true.
 Translate allergens into standard English Title Case (Peanuts, Milk, Soy, Wheat, Eggs, Tree Nuts, Shellfish).
 Write name and raw in ${outLang}.
 Return ONLY JSON:
 {"name":"Product name","category":"food|chemical|cosmetic","allergens":[],"cross":[],"sugarG":0,"hazard":false,"unclear":false,"raw":"Short summary of visible ingredients and warnings"}`;
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(state.gemKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: photoMime, data: photoBase64 } }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-          })
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
-        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(state.gemKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: photoMime, data: photoBase64 } }] }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+            })
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+        } else {
+          const resp = await fetch(`${PROXY_URL}/analyze`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageBase64: photoBase64, mimeType: photoMime, lang: outLang })
+          });
+          if (!resp.ok) throw new Error(`Proxy HTTP ${resp.status}`);
+          parsed = await resp.json();
+        }
         product = {
           id: "scan-" + Date.now(),
           label: "Scan",

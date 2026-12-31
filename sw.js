@@ -1,4 +1,4 @@
-const CACHE_NAME = "label-iq-v6";
+const CACHE_NAME = "label-iq-v7";
 
 const CORE_ASSETS = [
   "./",

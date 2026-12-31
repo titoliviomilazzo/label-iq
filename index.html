@@ -358,6 +358,18 @@
       font-size: 1.38rem;
       line-height: 1.5;
     }
+    /* Larger touch targets and text when the listener is set to Senior */
+    body.senior-ui .seg button { font-size: 1.12rem; min-height: 52px; }
+    body.senior-ui .btn-listen { min-height: 62px; font-size: 1.2rem; }
+    body.senior-ui .chip { font-size: 1.05rem; min-height: 44px; }
+    body.senior-ui .sample { font-size: 0.95rem; padding: 8px 14px; }
+    .message-sub {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #555;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
 
     .listen-row {
       display: flex;
@@ -608,6 +620,16 @@
           <option value="es">ES</option>
           <option value="ja">日本語</option>
         </select>
+        <select class="lang-select" id="subLangSelect" aria-label="Second language (optional)" title="Second language (optional)">
+          <option value="none">+ 없음</option>
+          <option value="en">+ EN</option>
+          <option value="vi">+ VI</option>
+          <option value="zh">+ 中文 (Mandarin)</option>
+          <option value="ms">+ BM (Malay)</option>
+          <option value="ta">+ தமிழ் (Tamil)</option>
+          <option value="es">+ ES</option>
+          <option value="ja">+ JA</option>
+        </select>
         <button class="gear-btn" id="btnSettings" aria-label="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/>
@@ -672,6 +694,7 @@
       </div>
 
       <div class="message" id="messageText"></div>
+      <div class="message-sub" id="messageSub" style="display:none"></div>
 
       <div class="listen-row">
         <button class="btn-listen" id="btnListen">
@@ -823,13 +846,15 @@
       <div class="field">
         <label>Allergies</label>
         <div class="allergy-grid" id="pAllergies">
-          <label><input type="checkbox" value="Peanuts" /> Peanuts</label>
-          <label><input type="checkbox" value="Milk" /> Milk</label>
-          <label><input type="checkbox" value="Soy" /> Soy</label>
-          <label><input type="checkbox" value="Wheat" /> Wheat</label>
-          <label><input type="checkbox" value="Eggs" /> Eggs</label>
-          <label><input type="checkbox" value="Tree Nuts" /> Tree Nuts</label>
-          <label><input type="checkbox" value="Shellfish" /> Shellfish</label>
+          <label><input type="checkbox" value="Peanuts" /> Peanuts · 땅콩</label>
+          <label><input type="checkbox" value="Milk" /> Milk · 우유</label>
+          <label><input type="checkbox" value="Soy" /> Soy · 콩</label>
+          <label><input type="checkbox" value="Wheat" /> Wheat · 밀</label>
+          <label><input type="checkbox" value="Eggs" /> Eggs · 달걀</label>
+          <label><input type="checkbox" value="Tree Nuts" /> Tree Nuts · 견과류</label>
+          <label><input type="checkbox" value="Shellfish" /> Shellfish · 갑각류</label>
+          <label><input type="checkbox" value="Pork" /> Pork (halal) · 돼지고기</label>
+          <label><input type="checkbox" value="Alcohol" /> Alcohol (halal) · 술</label>
         </div>
       </div>
       <div class="actions">
@@ -899,6 +924,26 @@
       es: { name: "Spanish", bcp: "es-ES" },
       ja: { name: "Japanese", bcp: "ja-JP" }
     };
+
+    // Allergen / avoid-item names in each output language (keys are the canonical English names)
+    const ALLERGEN_NAMES = {
+      "Milk":      { en: "Milk", ko: "우유", es: "leche", ja: "牛乳", vi: "sữa", zh: "牛奶", ms: "susu", ta: "பால்" },
+      "Peanuts":   { en: "Peanuts", ko: "땅콩", es: "cacahuetes", ja: "ピーナッツ", vi: "đậu phộng", zh: "花生", ms: "kacang tanah", ta: "நிலக்கடலை" },
+      "Wheat":     { en: "Wheat", ko: "밀", es: "trigo", ja: "小麦", vi: "lúa mì", zh: "小麦", ms: "gandum", ta: "கோதுமை" },
+      "Soy":       { en: "Soy", ko: "콩", es: "soja", ja: "大豆", vi: "đậu nành", zh: "大豆", ms: "soya", ta: "சோயா" },
+      "Eggs":      { en: "Eggs", ko: "달걀", es: "huevos", ja: "卵", vi: "trứng", zh: "鸡蛋", ms: "telur", ta: "முட்டை" },
+      "Tree Nuts": { en: "Tree Nuts", ko: "견과류", es: "frutos secos", ja: "木の実", vi: "hạt cây", zh: "坚果", ms: "kacang pokok", ta: "மரக் கொட்டைகள்" },
+      "Shellfish": { en: "Shellfish", ko: "갑각류", es: "mariscos", ja: "甲殻類", vi: "hải sản có vỏ", zh: "甲壳类", ms: "kerang", ta: "ஓடு உள்ள கடல் உணவு" },
+      "Pork":      { en: "Pork", ko: "돼지고기", es: "cerdo", ja: "豚肉", vi: "thịt heo", zh: "猪肉", ms: "babi", ta: "பன்றி இறைச்சி" },
+      "Alcohol":   { en: "Alcohol", ko: "술", es: "alcohol", ja: "アルコール", vi: "rượu", zh: "酒精", ms: "alkohol", ta: "மது" }
+    };
+    function allergenName(a, lang) { return ALLERGEN_NAMES[a]?.[lang] || a; }
+    // Korean particle picker: josa("우유", "이", "가") -> "이"; non-Hangul ends fall back to the second form
+    function josa(word, withFinal, withoutFinal) {
+      const c = String(word).trim().slice(-1).charCodeAt(0);
+      if (c < 0xAC00 || c > 0xD7A3) return withoutFinal;
+      return (c - 0xAC00) % 28 ? withFinal : withoutFinal;
+    }
 
     const I18N = {
       en: {
@@ -977,6 +1022,11 @@
         id: "gummies", label: "Gummies", name: "Fruit Gummies", category: "food",
         allergens: [], cross: ["Peanuts"], sugarG: 18, hazard: false, unclear: false,
         raw: "Sugar: 18g\nManufactured in a facility that also processes peanuts."
+      },
+      {
+        id: "jelly", label: "Jelly", name: "Fruit Jelly (Gelatin)", category: "food",
+        allergens: ["Pork"], cross: [], sugarG: 12, hazard: false, unclear: false,
+        raw: "Ingredients: sugar, water, gelatin (pork), fruit juice\nSugar: 12g\nHalal check: contains pork gelatin."
       }
     ];
 
@@ -1007,10 +1057,11 @@
     function load() {
       try {
         const s = JSON.parse(localStorage.getItem(STORE) || "null");
-        if (s?.profiles?.length) return { lang: "en", sugarMax: 15, washerType: "drum", elKey: "", elModel: "eleven_flash_v2_5", gemKey: "", ...s };
+        if (s?.profiles?.length) return { lang: "ko", subLang: "none", sugarMax: 15, washerType: "drum", elKey: "", elModel: "eleven_flash_v2_5", gemKey: "", ...s };
       } catch {}
       return {
-        lang: "en",
+        lang: "ko",
+        subLang: "none",
         profiles: JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
         sugarMax: 15,
         washerType: "drum",
@@ -1069,12 +1120,16 @@
       else if (level === "yellow") title = (kind === "cross" || kind === "unclear") ? tx.check : tx.sugar;
 
       const speech = makeSpeech({ prod, prof, level, kind, hits, crossHits });
-      return { level, kind, title, checks, speech };
+      // Optional second language, shown under the main Korean line (same audience tone)
+      const subSpeech = (state.subLang && state.subLang !== "none" && state.subLang !== state.lang)
+        ? makeSpeech({ prod, prof, level, kind, hits, crossHits, lang: state.subLang })
+        : null;
+      return { level, kind, title, checks, speech, subSpeech };
     }
 
-    function makeSpeech({ prod, prof, level, kind, hits, crossHits }) {
+    function makeSpeech({ prod, prof, level, kind, hits, crossHits, lang = state.lang }) {
       // If Gemini already generated localized sentences for the active language, use them!
-      if (prod.customSpeech && prod.customSpeechLang === state.lang && level === prod.customSpeechLevel) {
+      if (prod.customSpeech && prod.customSpeechLang === lang && level === prod.customSpeechLevel) {
         return prod.customSpeech;
       }
 
@@ -1082,23 +1137,31 @@
         en: "40 ml is enough for our front-load washer.",
         ko: "우리 집 드럼세탁기(7kg 이상)엔 40ml면 충분해요.",
         es: "40 ml son suficientes para nuestra lavadora frontal.",
-        ja: "ドラム式洗濯機（7kg以上）なら40mlで十分です。"
+        ja: "ドラム式洗濯機（7kg以上）なら40mlで十分です。",
+        vi: "Máy giặt cửa trước nhà mình chỉ cần 40 ml.",
+        zh: "滚筒洗衣机（7公斤以上）用40毫升就够了。",
+        ms: "Mesin basuh bukaan depan kami cukup dengan 40 ml.",
+        ta: "எங்கள் முன்-திறப்பு இயந்திரத்துக்கு 40 மி.லி போதும்."
       };
       const doseTop = {
         en: "Use 30 to 70 ml for our top-load washer.",
         ko: "우리 집 일반세탁기엔 30~70ml를 넣으세요.",
         es: "Usa de 30 a 70 ml en nuestra lavadora vertical.",
-        ja: "縦型洗濯機なら30〜70mlを使ってください。"
+        ja: "縦型洗濯機なら30〜70mlを使ってください。",
+        vi: "Máy giặt cửa trên nhà mình dùng 30 đến 70 ml.",
+        zh: "普通洗衣机用30到70毫升。",
+        ms: "Untuk mesin basuh bukaan atas kami, guna 30 hingga 70 ml.",
+        ta: "எங்கள் மேல்-திறப்பு இயந்திரத்துக்கு 30 முதல் 70 மி.லி வரை பயன்படுத்தவும்."
       };
-      const dose = (state.washerType === "drum" ? doseDrum : doseTop)[state.lang] || doseDrum.en;
-      const hitStr = hits.join(", ");
-      const crossStr = crossHits.join(", ");
+      const dose = (state.washerType === "drum" ? doseDrum : doseTop)[lang] || doseDrum.en;
+      const hitStr = hits.map(h => allergenName(h, lang)).join(", ");
+      const crossStr = crossHits.map(h => allergenName(h, lang)).join(", ");
 
-      if (state.lang === "ko") {
+      if (lang === "ko") {
         if (level === "red" && kind === "allergy") return {
           child: `잠깐! ${hitStr} 성분이 들어 있어. 다른 간식 먹자.`,
           adult: `${prof.name}님에게 맞지 않는 ${hitStr} 성분이 있어요. 주지 마세요.`,
-          senior: `${hitStr}이 들어 있어서 드시면 안 돼요.`
+          senior: `${hitStr}${josa(hitStr, "이", "가")} 들어 있어서 드시면 안 돼요.`
         };
         if (level === "red" && kind === "hazard") return {
           child: "곰돌이가 있어도 장난감이 아니야! 만지면 안 돼.",
@@ -1107,7 +1170,7 @@
         };
         if (level === "yellow" && kind === "cross") return {
           child: `어른한테 먼저 물어보자! ${crossStr} 만든 곳에서 같이 만들었대.`,
-          adult: `${crossStr}과 같은 제조시설에서 만들었습니다. 보호자가 확인하세요.`,
+          adult: `${crossStr}${josa(crossStr, "과", "와")} 같은 제조시설에서 만들었습니다. 보호자가 확인하세요.`,
           senior: `같은 공장에서 ${crossStr}도 만들었어요. 먼저 확인해 주세요.`
         };
         if (level === "yellow" && kind === "unclear") return {
@@ -1132,7 +1195,7 @@
         };
       }
 
-      if (state.lang === "es") {
+      if (lang === "es") {
         if (level === "red" && kind === "allergy") return {
           child: `¡Alto! Esto tiene ${hitStr}. Elijamos otro bocadillo.`,
           adult: `No se lo des a ${prof.name}. Contiene ${hitStr}.`,
@@ -1170,7 +1233,7 @@
         };
       }
 
-      if (state.lang === "ja") {
+      if (lang === "ja") {
         if (level === "red" && kind === "allergy") return {
           child: `ストップ！${hitStr}が入っているよ。別のおやつにしよう。`,
           adult: `${prof.name}さんに合わない${hitStr}が含まれています。`,
@@ -1205,6 +1268,158 @@
           child: "大丈夫！安心して食べていいよ。",
           adult: `${prof.name}さんの対象アレルゲンは見つかりませんでした。`,
           senior: "問題のある成分は見つかりませんでした。"
+        };
+      }
+
+      if (lang === "vi") {
+        if (level === "red" && kind === "allergy") return {
+          child: `Dừng lại! Có ${hitStr} bên trong. Mình chọn món khác nhé.`,
+          adult: `Đừng cho ${prof.name} ăn. Có chứa ${hitStr}.`,
+          senior: `Không dùng. Có chứa ${hitStr}.`
+        };
+        if (level === "red" && kind === "hazard") return {
+          child: "Không phải đồ chơi! Đừng chạm hay uống nhé.",
+          adult: "Để xa tầm tay trẻ em. Không được nuốt.",
+          senior: "Để xa trẻ em. Nuốt phải rất nguy hiểm."
+        };
+        if (level === "yellow" && kind === "cross") return {
+          child: `Hỏi người lớn trước! Sản phẩm được làm gần ${crossStr}.`,
+          adult: `Cùng cơ sở sản xuất với ${crossStr}. Kiểm tra kỹ trước khi cho ăn.`,
+          senior: `Được làm chung nhà máy với ${crossStr}. Xin kiểm tra trước.`
+        };
+        if (level === "yellow" && kind === "unclear") return {
+          child: "Con không đọc rõ. Cho người lớn xem nhé.",
+          adult: "Nhãn không rõ. Hãy chụp lại hoặc đọc trên bao bì.",
+          senior: "Chữ bị mờ. Xin xem bao bì hoặc chụp lại."
+        };
+        if (level === "yellow" && kind === "sugar") return {
+          child: `Nhiều đường quá (${prod.sugarG}g)! Mình ăn một nửa thôi.`,
+          adult: `Nhiều đường (${prod.sugarG}g). Nên chia nhỏ khi ăn.`,
+          senior: `Rất ngọt (${prod.sugarG}g đường). Chỉ ăn một chút.`
+        };
+        if (prod.category === "chemical") return {
+          child: "Chỉ người lớn dùng thôi. Đừng chạm nhé.",
+          adult: dose,
+          senior: `${dose} Để xa trẻ em.`
+        };
+        return {
+          child: "Ổn rồi! Con ăn được nhé.",
+          adult: `Không có thành phần cần lưu ý cho ${prof.name}.`,
+          senior: "An toàn. Không tìm thấy thành phần đáng lo."
+        };
+      }
+
+      if (lang === "zh") {
+        if (level === "red" && kind === "allergy") return {
+          child: `等一下！里面有${hitStr}。我们换别的零食吧。`,
+          adult: `不要给${prof.name}吃，含有${hitStr}。`,
+          senior: `含有${hitStr}，请勿食用。`
+        };
+        if (level === "red" && kind === "hazard") return {
+          child: "这不是玩具！不要碰，也不要喝。",
+          adult: "请放在儿童够不到的地方。误食有危险。",
+          senior: "请放在孩子够不到的地方，误食很危险。"
+        };
+        if (level === "yellow" && kind === "cross") return {
+          child: `先问大人！它和${crossStr}是在同一个地方做的。`,
+          adult: `与${crossStr}共用生产设施，食用前请仔细确认。`,
+          senior: `和${crossStr}在同一工厂生产，请先确认。`
+        };
+        if (level === "yellow" && kind === "unclear") return {
+          child: "我看不清楚，请给大人看看。",
+          adult: "标签不清楚，请重拍或直接查看包装。",
+          senior: "字迹模糊，请看包装或重新拍照。"
+        };
+        if (level === "yellow" && kind === "sugar") return {
+          child: `糖太多啦（${prod.sugarG}克）！我们只吃一半吧。`,
+          adult: `含糖量较高（${prod.sugarG}克），建议分次食用。`,
+          senior: `糖分很多（${prod.sugarG}克），请少量食用。`
+        };
+        if (prod.category === "chemical") return {
+          child: "这是大人用的，不要碰哦。",
+          adult: dose,
+          senior: `${dose} 请放在孩子够不到的地方。`
+        };
+        return {
+          child: "没问题！可以放心吃。",
+          adult: `${prof.name}没有需要注意的成分。`,
+          senior: "看起来安全，没有发现需要注意的成分。"
+        };
+      }
+
+      if (lang === "ms") {
+        if (level === "red" && kind === "allergy") return {
+          child: `Berhenti! Ada ${hitStr} di dalamnya. Jom pilih snek lain.`,
+          adult: `Jangan beri ${prof.name} makan ini. Mengandungi ${hitStr}.`,
+          senior: `Jangan guna. Mengandungi ${hitStr}.`
+        };
+        if (level === "red" && kind === "hazard") return {
+          child: "Ini bukan mainan! Jangan sentuh atau minum.",
+          adult: "Simpan jauh daripada capaian kanak-kanak. Jangan telan.",
+          senior: "Simpan jauh daripada kanak-kanak. Sangat berbahaya jika ditelan."
+        };
+        if (level === "yellow" && kind === "cross") return {
+          child: `Tanya orang dewasa dulu! Dibuat berhampiran ${crossStr}.`,
+          adult: `Kemudahan dikongsi dengan ${crossStr}. Semak dengan teliti sebelum dihidangkan.`,
+          senior: `Dihasilkan di kilang yang sama dengan ${crossStr}. Sila semak dahulu.`
+        };
+        if (level === "yellow" && kind === "unclear") return {
+          child: "Saya tak dapat baca dengan jelas. Tunjuk kepada orang dewasa.",
+          adult: "Label tidak jelas. Sila ambil semula gambar atau baca pembungkusnya.",
+          senior: "Tulisan kabur. Sila semak pembungkusnya atau ambil gambar semula."
+        };
+        if (level === "yellow" && kind === "sugar") return {
+          child: `Gula terlalu banyak (${prod.sugarG}g)! Kita makan separuh sahaja.`,
+          adult: `Gula tinggi (${prod.sugarG}g). Lebih baik dikongsi.`,
+          senior: `Sangat manis (${prod.sugarG}g gula). Makan sedikit sahaja.`
+        };
+        if (prod.category === "chemical") return {
+          child: "Hanya orang dewasa guna ini. Jangan sentuh.",
+          adult: dose,
+          senior: `${dose} Simpan jauh daripada kanak-kanak.`
+        };
+        return {
+          child: "Okay! Selamat untuk awak makan.",
+          adult: `Tiada bahan perlu perhatian untuk ${prof.name}.`,
+          senior: "Selamat. Tiada bahan bermasalah dijumpai."
+        };
+      }
+
+      if (lang === "ta") {
+        if (level === "red" && kind === "allergy") return {
+          child: `நில்! உள்ளே ${hitStr} இருக்கிறது. வேறு சிற்றுண்டி எடுக்கலாம்.`,
+          adult: `${prof.name}க்கு இதைக் கொடுக்காதீர்கள். இதில் ${hitStr} உள்ளது.`,
+          senior: `பயன்படுத்த வேண்டாம். இதில் ${hitStr} உள்ளது.`
+        };
+        if (level === "red" && kind === "hazard") return {
+          child: "இது பொம்மை அல்ல! தொடாதே, குடிக்காதே.",
+          adult: "குழந்தைகள் எட்டாத இடத்தில் வைக்கவும். விழுங்க வேண்டாம்.",
+          senior: "குழந்தைகளிடமிருந்து விலக்கி வையுங்கள். விழுங்கினால் ஆபத்து."
+        };
+        if (level === "yellow" && kind === "cross") return {
+          child: `பெரியவர்களிடம் முதலில் கேள்! ${crossStr} பொருட்களுக்கு அருகில் தயாரிக்கப்பட்டது.`,
+          adult: `${crossStr} உடன் பகிரப்பட்ட தொழிற்சாலை. பரிமாறும் முன் கவனமாகச் சரிபார்க்கவும்.`,
+          senior: `${crossStr} தயாரிக்கும் அதே தொழிற்சாலையில் செய்யப்பட்டது. முதலில் சரிபார்க்கவும்.`
+        };
+        if (level === "yellow" && kind === "unclear") return {
+          child: "எனக்கு தெளிவாகத் தெரியவில்லை. பெரியவரிடம் காட்டு.",
+          adult: "லேபிள் தெளிவாக இல்லை. மீண்டும் படம் எடுக்கவும் அல்லது பொட்டலத்தைப் படிக்கவும்.",
+          senior: "எழுத்து மங்கலாக உள்ளது. பொட்டலத்தைப் பார்க்கவும் அல்லது மீண்டும் படம் எடுக்கவும்."
+        };
+        if (level === "yellow" && kind === "sugar") return {
+          child: `சர்க்கரை அதிகம் (${prod.sugarG}g)! பாதி மட்டும் சாப்பிடலாம்.`,
+          adult: `சர்க்கரை அதிகம் (${prod.sugarG}g). பகிர்ந்து சாப்பிடுவது நல்லது.`,
+          senior: `மிகவும் இனிப்பு (${prod.sugarG}g சர்க்கரை). கொஞ்சம் மட்டும் சாப்பிடுங்கள்.`
+        };
+        if (prod.category === "chemical") return {
+          child: "இதை பெரியவர்கள் மட்டும் பயன்படுத்துவார்கள். தொடாதே.",
+          adult: dose,
+          senior: `${dose} குழந்தைகளிடமிருந்து விலக்கி வையுங்கள்.`
+        };
+        return {
+          child: "சரி! நீ பாதுகாப்பாக சாப்பிடலாம்.",
+          adult: `${prof.name}க்கு கவனிக்க வேண்டிய பொருட்கள் இல்லை.`,
+          senior: "பாதுகாப்பாகத் தெரிகிறது. பிரச்சனைக்குரிய பொருட்கள் இல்லை."
         };
       }
 
@@ -1262,6 +1477,7 @@
       const tx = t();
       document.documentElement.lang = state.lang;
       document.getElementById("langSelect").value = state.lang;
+      document.getElementById("subLangSelect").value = state.subLang || "none";
       document.getElementById("lblWho").textContent = tx.who;
       document.getElementById("lblScan").textContent = tx.scan;
       document.getElementById("lblBarcode").textContent = tx.code;
@@ -1327,6 +1543,17 @@
       const msg = document.getElementById("messageText");
       msg.textContent = res.speech[tone] || res.speech.adult;
       msg.classList.toggle("senior", tone === "senior");
+      document.body.classList.toggle("senior-ui", tone === "senior");
+
+      const subMsg = document.getElementById("messageSub");
+      if (res.subSpeech) {
+        subMsg.lang = state.subLang;
+        subMsg.textContent = res.subSpeech[tone] || res.subSpeech.adult;
+        subMsg.style.display = "block";
+      } else {
+        subMsg.textContent = "";
+        subMsg.style.display = "none";
+      }
 
       document.getElementById("lblListen").textContent = tx.listen;
       document.getElementById("btnMp3").style.display = "none";
@@ -1449,6 +1676,13 @@
     document.querySelectorAll(".seg button").forEach(btn => {
       btn.onclick = () => { stopAudio(); tone = btn.dataset.tone; render(); };
     });
+
+    document.getElementById("subLangSelect").onchange = (e) => {
+      stopAudio();
+      state.subLang = e.target.value;
+      save();
+      render();
+    };
 
     document.getElementById("langSelect").onchange = (e) => {
       stopAudio();

@@ -12,30 +12,30 @@
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700;1,900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <title>LABEL IQ</title>
   <style>
     :root {
-      /* Exact Saveur Editorial Design Tokens */
-      --paper: #f5efe3;
-      --paper-2: #ece4d0;
-      --ink: #1a1612;
-      --tomato: #c2381c;
-      --mute: #6b6256;
-      --rule: #d6caa8;
-      --divider: #c8bea8;
-      --chip: #fff8ec;
-      --chip-border: #e8dcc4;
+      /* Pure Black & White Monochrome (Color reserved strictly for traffic-light safety) */
+      --paper: #ffffff;
+      --paper-2: #f4f4f4;
+      --ink: #000000;
+      --accent: #000000;
+      --mute: #666666;
+      --rule: #e5e5e5;
+      --divider: #cccccc;
+      --chip: #fafafa;
+      --chip-border: #e0e0e0;
 
-      /* Editorial semantic signal inks harmonized with warm paper */
-      --green: #245b36;
-      --yellow: #a66308;
-      --red: #c2381c;
+      /* Traffic-light safety signals ONLY */
+      --green: #15803d;
+      --yellow: #ca8a04;
+      --red: #dc2626;
 
-      /* Typography */
-      --font-display: "Playfair Display", "Noto Serif KR", Georgia, serif;
-      --font-body: "Spectral", "Noto Sans KR", Georgia, serif;
-      --font-ui: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      /* Contemporary clean sans pairing */
+      --font-display: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
 
       /* 3-step body scale */
       --t-lg: 1.0625rem;
@@ -53,14 +53,14 @@
       background: var(--paper-2);
       color: var(--ink);
       font-size: var(--t-md);
-      line-height: 1.55;
+      line-height: 1.52;
       min-height: 100dvh;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Warm printed-magazine page — zero drop shadows inside app UI */
+    /* Clean modern gallery page — crisp lines, zero retro noise, zero SaaS drop-shadow bloat */
     .app {
-      max-width: 430px;
+      max-width: 432px;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--paper);
@@ -74,36 +74,35 @@
       body { padding: 32px 16px; }
       .app {
         min-height: auto;
-        border: 1px solid var(--ink);
+        border: 1px solid var(--rule);
+        border-radius: 16px;
         padding: 24px 24px 28px;
       }
     }
 
-    /* Masthead — Saveur Cover aesthetic */
+    /* Header — crisp modern wordmark */
     header {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 0 14px;
-      border-bottom: 1px solid var(--ink);
+      padding: 2px 0 14px;
+      border-bottom: 1px solid var(--rule);
     }
     .brand {
       font-family: var(--font-display);
-      font-style: italic;
-      font-weight: 900;
-      font-size: 2rem;
+      font-weight: 800;
+      font-size: 1.25rem;
       line-height: 1;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.03em;
       color: var(--ink);
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
     .brand-mark {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3.5px;
       padding: 0;
       background: transparent;
     }
@@ -119,10 +118,10 @@
       gap: 8px;
     }
     .gear-btn {
-      min-width: 44px;
-      min-height: 44px;
+      min-width: 42px;
+      min-height: 42px;
       border: 1px solid var(--rule);
-      border-radius: 4px;
+      border-radius: 10px;
       background: var(--paper);
       color: var(--ink);
       display: inline-flex;
@@ -131,13 +130,13 @@
       cursor: pointer;
       transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
     }
-    .gear-btn:hover { background: var(--paper-2); border-color: var(--ink); }
+    .gear-btn:hover { background: var(--paper-2); border-color: var(--divider); }
     .gear-btn svg { width: 17px; height: 17px; }
 
     .install-btn {
       display: none;
       border: 1px solid var(--ink);
-      border-radius: 4px;
+      border-radius: 10px;
       background: var(--paper);
       color: var(--ink);
       padding: 8px 12px;
@@ -148,16 +147,15 @@
     }
     .install-btn.show { display: inline-flex; }
 
-    /* Quiet editorial section label */
     .eyebrow {
       font-family: var(--font-ui);
       font-size: var(--t-sm);
       font-weight: 600;
       color: var(--mute);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    /* Family selector — Saveur magazine tab strip (44px touch targets) */
+    /* Family selector — crisp modern underline tab rail (44px touch targets) */
     .chips {
       display: flex;
       align-items: center;
@@ -175,10 +173,9 @@
       min-height: 44px;
       padding: 8px 2px;
       margin-bottom: -1px;
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 1.0625rem;
-      font-weight: 400;
+      font-family: var(--font-ui);
+      font-size: var(--t-md);
+      font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
       transition: color 160ms var(--ease), border-color 160ms var(--ease);
@@ -187,43 +184,40 @@
     .chip.active {
       color: var(--ink);
       font-weight: 700;
-      border-bottom-color: var(--tomato);
+      border-bottom-color: var(--accent);
     }
     .chip.ghost {
-      font-family: var(--font-ui);
-      font-style: normal;
       font-size: var(--t-sm);
       font-weight: 600;
       color: var(--mute);
       margin-left: auto;
     }
 
-    /* Primary Scan CTA — Saveur ink editorial button ("Next — fry sage →" style) */
+    /* Primary Scan CTA — crisp obsidian modern button */
     .btn-scan {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       width: 100%;
-      min-height: 50px;
+      min-height: 52px;
       background: var(--ink);
-      color: var(--paper);
-      border: 1px solid var(--ink);
-      border-radius: 4px;
-      padding: 13px 20px;
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 1.125rem;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-family: var(--font-ui);
+      font-size: var(--t-md);
       font-weight: 700;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.01em;
       cursor: pointer;
-      transition: opacity 160ms var(--ease);
+      transition: opacity 160ms var(--ease), transform 140ms var(--ease);
     }
     .btn-scan:hover { opacity: 0.9; }
-    .btn-scan:active { opacity: 0.8; }
+    .btn-scan:active { transform: scale(0.985); }
     .btn-scan svg { width: 18px; height: 18px; }
 
-    /* Saveur ingredient-chip style sample row (#fff8ec / #e8dcc4, radius 4px) */
+    /* Clean modern sample strip */
     .samples-row {
       display: flex;
       align-items: center;
@@ -241,22 +235,22 @@
     .sample {
       border: 1px solid var(--chip-border);
       background: var(--chip);
-      color: var(--ink);
-      border-radius: 4px;
+      color: var(--mute);
+      border-radius: 8px;
       min-height: 36px;
       padding: 6px 11px;
       font-family: var(--font-ui);
       font-size: var(--t-sm);
-      font-weight: 400;
+      font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+      transition: border-color 160ms var(--ease), color 160ms var(--ease), background-color 160ms var(--ease);
     }
-    .sample:hover { border-color: var(--ink); }
+    .sample:hover { color: var(--ink); border-color: var(--divider); }
     .sample.active {
       border-color: var(--ink);
-      background: var(--paper-2);
-      font-weight: 600;
+      background: var(--paper);
+      color: var(--ink);
     }
     .link-btn {
       border: none;
@@ -279,26 +273,26 @@
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
-      border: 1px solid var(--divider);
-      border-radius: 4px;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
       background: var(--paper-2);
     }
     .photo-bar.show { display: flex; }
     .photo-bar img {
       width: 46px;
       height: 46px;
-      border-radius: 4px;
+      border-radius: 8px;
       object-fit: cover;
-      border: 1px solid var(--divider);
+      border: 1px solid var(--rule);
     }
     .photo-meta { flex: 1; min-width: 0; font-family: var(--font-ui); font-size: var(--t-sm); }
     .photo-meta strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
     .photo-meta span { color: var(--mute); }
     .btn-mini {
       background: var(--ink);
-      color: var(--paper);
+      color: #ffffff;
       border: none;
-      border-radius: 4px;
+      border-radius: 8px;
       padding: 8px 12px;
       font-family: var(--font-ui);
       font-size: var(--t-sm);
@@ -307,22 +301,25 @@
     }
     .btn-mini:disabled { opacity: 0.45; }
 
-    /* Verdict Section — Saveur Editorial Plate + 3px double rule + Dark Audio Bar */
+    /* Verdict Block — Saveur structural clarity with crisp modern color accents */
     .verdict-card {
       background: var(--paper);
-      border-top: 1px solid var(--ink);
-      padding-top: 16px;
+      border-top: 2px solid var(--ink);
+      padding-top: 18px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
+    .verdict-card.green { border-top-color: var(--green); }
+    .verdict-card.yellow { border-top-color: var(--yellow); }
+    .verdict-card.red { border-top-color: var(--red); }
 
     .verdict-head {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding-bottom: 14px;
-      border-bottom: 3px double var(--ink);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
     }
     .shape-icon {
       width: 48px;
@@ -336,11 +333,10 @@
 
     .verdict-title {
       font-family: var(--font-display);
-      font-style: italic;
-      font-weight: 900;
-      font-size: 2.15rem;
-      letter-spacing: -0.02em;
-      line-height: 1.02;
+      font-weight: 800;
+      font-size: 1.95rem;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
     }
     .verdict-card.green .verdict-title { color: var(--green); }
     .verdict-card.yellow .verdict-title { color: var(--yellow); }
@@ -349,22 +345,23 @@
     .verdict-sub {
       font-family: var(--font-ui);
       font-size: var(--t-sm);
-      font-weight: 400;
+      font-weight: 500;
       color: var(--mute);
-      margin-top: 5px;
+      margin-top: 4px;
     }
 
     .message {
       font-family: var(--font-body);
       font-size: var(--t-lg);
-      font-weight: 400;
+      font-weight: 600;
       color: var(--ink);
-      line-height: 1.6;
+      letter-spacing: -0.015em;
+      line-height: 1.55;
     }
     .message.senior {
       font-size: 1.42rem;
       line-height: 1.55;
-      font-weight: 600;
+      font-weight: 700;
     }
     .message-sub {
       font-family: var(--font-body);
@@ -375,7 +372,7 @@
       border-top: 1px solid var(--rule);
     }
 
-    /* Signature Saveur Dark Espresso Audio Bar (modeled on Steps Timer Card) */
+    /* Sleek Dark Slate Audio Bar (modernized Saveur Steps bar) */
     .listen-row {
       display: flex;
     }
@@ -383,81 +380,83 @@
       flex: 1;
       min-height: 56px;
       background: var(--ink);
-      color: var(--paper);
+      color: #ffffff;
       border: none;
-      border-radius: 6px;
-      padding: 12px 16px;
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 1.0625rem;
-      font-weight: 400;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: var(--font-ui);
+      font-size: var(--t-md);
+      font-weight: 700;
+      letter-spacing: -0.01em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      transition: opacity 160ms var(--ease);
+      transition: opacity 160ms var(--ease), transform 140ms var(--ease);
     }
     .btn-listen:hover { opacity: 0.92; }
+    .btn-listen:active { transform: scale(0.985); }
     .btn-listen:disabled { opacity: 0.55; }
     .btn-listen svg {
       width: 34px;
       height: 34px;
       padding: 9px;
       border-radius: 50%;
-      background: var(--paper);
+      background: #ffffff;
       color: var(--ink);
       flex-shrink: 0;
     }
     .btn-listen.speaking svg {
-      background: var(--tomato);
-      color: var(--paper);
+      background: #ffffff;
+      color: #000000;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
     }
     .btn-mp3 { display: none !important; }
 
     /* Senior Accessibility Scale */
-    body.senior-ui .chip { font-size: 1.2rem; min-height: 48px; }
-    body.senior-ui .btn-listen { min-height: 64px; font-size: 1.22rem; }
-    body.senior-ui .btn-scan { min-height: 58px; font-size: 1.22rem; }
+    body.senior-ui .chip { font-size: 1.15rem; min-height: 48px; }
+    body.senior-ui .btn-listen { min-height: 64px; font-size: 1.15rem; }
+    body.senior-ui .btn-scan { min-height: 58px; font-size: 1.15rem; }
     body.senior-ui .sample { font-size: var(--t-md); padding: 8px 13px; }
 
     /* Segmented switch inside Details */
     .seg {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      border: 1px solid var(--ink);
-      border-radius: 4px;
-      background: var(--paper);
-      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--paper-2);
+      padding: 3px;
+      gap: 3px;
     }
     .seg button {
       border: none;
-      border-right: 1px solid var(--rule);
       background: transparent;
-      min-height: 40px;
-      padding: 8px 6px;
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 7px 6px;
       font-family: var(--font-ui);
       font-size: var(--t-sm);
       font-weight: 600;
-      color: var(--ink);
+      color: var(--mute);
       cursor: pointer;
     }
-    .seg button:last-child { border-right: none; }
     .seg button.active {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--paper);
+      color: var(--ink);
     }
 
-    /* Editorial Spec Accordion — Saveur Shopping List hairline style */
+    /* Clean Hairline Accordion */
     details {
-      border-top: 1px solid var(--ink);
+      border-top: 1px solid var(--rule);
       padding-top: 14px;
     }
     summary {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 1.0625rem;
-      font-weight: 400;
+      font-family: var(--font-ui);
+      font-size: var(--t-md);
+      font-weight: 600;
       color: var(--ink);
       cursor: pointer;
       list-style: none;
@@ -467,7 +466,7 @@
       justify-content: space-between;
     }
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; font-family: var(--font-ui); font-style: normal; font-size: 1.1rem; color: var(--mute); }
+    summary::after { content: "+"; font-size: 1.15rem; font-weight: 400; color: var(--mute); }
     details[open] summary::after { content: "−"; }
 
     .detail-stack {
@@ -485,7 +484,7 @@
     .compare-btn {
       border: 1px solid var(--chip-border);
       background: var(--chip);
-      border-radius: 4px;
+      border-radius: 8px;
       padding: 7px 11px;
       font-family: var(--font-ui);
       font-size: var(--t-sm);
@@ -516,10 +515,11 @@
     .raw {
       background: var(--paper-2);
       border: 1px solid var(--rule);
+      border-radius: 10px;
       padding: 12px 14px;
       font-family: var(--font-body);
       font-size: var(--t-sm);
-      color: var(--ink);
+      color: #222222;
       white-space: pre-line;
       line-height: 1.55;
     }
@@ -529,16 +529,17 @@
       font-family: var(--font-ui);
       font-size: var(--t-sm);
       color: var(--mute);
-      border-top: 1px solid var(--ink);
+      border-top: 1px solid var(--rule);
       padding-top: 12px;
       text-align: center;
     }
 
-    /* Editorial Bottom Sheets */
+    /* Crisp Modern Bottom Sheets */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(26, 22, 18, 0.55);
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -551,22 +552,23 @@
     .sheet {
       background: var(--paper);
       width: 100%;
-      max-width: 430px;
-      border-top: 1px solid var(--ink);
+      max-width: 432px;
+      border-radius: 18px 18px 0 0;
+      border-top: 1px solid var(--rule);
       padding: 22px 22px calc(26px + env(safe-area-inset-bottom));
       max-height: 88dvh;
       overflow-y: auto;
     }
     @media (min-width: 480px) {
-      .sheet { border: 1px solid var(--ink); }
+      .sheet { border: 1px solid var(--rule); border-radius: 16px; }
     }
     .sheet h3 {
       font-family: var(--font-display);
-      font-style: italic;
-      font-size: 1.45rem;
-      font-weight: 700;
-      padding-bottom: 10px;
-      border-bottom: 3px double var(--ink);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
       margin-bottom: 16px;
     }
     .field { margin-bottom: 14px; }
@@ -581,16 +583,17 @@
     .field input, .field select, .field textarea {
       width: 100%;
       border: 1px solid var(--divider);
-      border-radius: 4px;
+      border-radius: 10px;
       padding: 10px 12px;
       font-family: var(--font-ui);
       font-size: var(--t-md);
-      background: var(--chip);
+      background: var(--paper);
       color: var(--ink);
     }
     .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: var(--ink);
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: transparent;
     }
     .field input[type="checkbox"] { width: auto; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -604,7 +607,7 @@
       background: var(--chip);
       border: 1px solid var(--chip-border);
       padding: 7px 11px;
-      border-radius: 4px;
+      border-radius: 8px;
       font-family: var(--font-ui);
       font-size: var(--t-sm);
       color: var(--ink);
@@ -618,10 +621,10 @@
       margin-top: 18px;
     }
     .btn {
-      border: 1px solid var(--ink);
+      border: 1px solid var(--divider);
       background: var(--paper);
       color: var(--ink);
-      border-radius: 4px;
+      border-radius: 10px;
       min-height: 42px;
       padding: 9px 16px;
       font-family: var(--font-ui);
@@ -631,10 +634,8 @@
     }
     .btn.primary {
       background: var(--ink);
-      color: var(--paper);
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: var(--t-md);
+      border-color: var(--ink);
+      color: #ffffff;
     }
     .pill-state {
       display: inline-block;
@@ -652,7 +653,7 @@
     }
     #barcodeVideo {
       width: 100%;
-      border-radius: 4px;
+      border-radius: 10px;
       border: 1px solid var(--divider);
       background: #000;
       max-height: 220px;
@@ -1075,9 +1076,9 @@
     };
 
     const SHAPES = {
-      green: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#245b36"/><path d="M16 24.5l5.4 5.4L33 18" stroke="#f5efe3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-      yellow: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 4L45 41H3L24 4Z" fill="#a66308"/><path d="M24 17v11" stroke="#f5efe3" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="34" r="2.1" fill="#f5efe3"/></svg>`,
-      red: `<svg viewBox="0 0 48 48" fill="none"><polygon points="15,3 33,3 45,15 45,33 33,45 15,45 3,33 3,15" fill="#c2381c"/><path d="M17 17l14 14M31 17L17 31" stroke="#f5efe3" stroke-width="3" stroke-linecap="round"/></svg>`
+      green: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#059669"/><path d="M16 24.5l5.4 5.4L33 18" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      yellow: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 4L45 41H3L24 4Z" fill="#d97706"/><path d="M24 17v11" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="34" r="2.1" fill="#ffffff"/></svg>`,
+      red: `<svg viewBox="0 0 48 48" fill="none"><polygon points="15,3 33,3 45,15 45,33 33,45 15,45 3,33 3,15" fill="#e11d48"/><path d="M17 17l14 14M31 17L17 31" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></svg>`
     };
 
     const DEFAULT_PROFILES = [
